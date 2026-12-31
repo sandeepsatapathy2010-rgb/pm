@@ -20,16 +20,14 @@ Full app (from the repo root, serves on http://localhost:8000):
 Backend tests (from the repo root; needs Python 3.12+ and `uv`):
 
 ```bash
-uv run python -m pytest backend
-uv run python -m pytest backend/test_main.py::test_hello_endpoint   # single test
+uv run pytest backend
+uv run pytest backend/test_main.py::test_hello_endpoint   # single test
 ```
-
-Use `python -m pytest`, not bare `pytest`: the tests import `backend.main`, which only resolves when the repo root is on `sys.path`.
 
 Without `uv` on the host, run them in the container. Source is copied into the image, not mounted, so rebuild first:
 
 ```bash
-docker compose build && docker compose run --rm app uv run python -m pytest backend
+docker compose build && docker compose run --rm app uv run pytest backend
 ```
 
 Frontend (from `frontend/`):
@@ -46,7 +44,11 @@ npm run test:e2e                               # needs: npx playwright install c
 npx playwright test -g "moves a card"          # single e2e test
 ```
 
-Playwright starts the dev server on port 3000, but reuses anything already listening there. Make sure it is this app and not another project.
+Playwright starts its own dev server and fails if port 3000 is already in use. To test the shipped static export instead, start the container and run:
+
+```bash
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:8000 npm run test:e2e
+```
 
 ## Architecture
 

@@ -16,7 +16,7 @@ static Next.js export at `/`.
 
 - `backend/main.py` creates the FastAPI application.
 - `backend/static/index.html` is the source-checkout fallback root page.
-- `backend/test_main.py` covers the initial API and fallback static route.
+- `backend/test_main.py` covers the initial API and the page served at `/`.
 
 ## API conventions
 
