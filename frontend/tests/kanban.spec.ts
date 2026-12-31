@@ -39,3 +39,34 @@ test("moves a card between columns", async ({ page }) => {
   await page.mouse.up();
   await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
 });
+
+for (const { name, offset, expected } of [
+  { name: "above the last card", offset: -10, expected: ["card-4", "card-1", "card-5"] },
+  { name: "below the last card", offset: 40, expected: ["card-4", "card-5", "card-1"] },
+]) {
+  test(`drops a card ${name}`, async ({ page }) => {
+    await page.goto("/");
+    const card = page.getByTestId("card-card-1");
+    const lastCard = page.getByTestId("card-card-5");
+    const cardBox = await card.boundingBox();
+    const lastBox = await lastCard.boundingBox();
+    if (!cardBox || !lastBox) {
+      throw new Error("Unable to resolve drag coordinates.");
+    }
+
+    const targetY = offset < 0 ? lastBox.y + offset : lastBox.y + lastBox.height + offset;
+    await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(lastBox.x + lastBox.width / 2, targetY, { steps: 12 });
+    await page.mouse.up();
+
+    await expect(
+      page.getByTestId("column-col-progress").locator("article")
+    ).toHaveCount(3);
+    const order = await page
+      .getByTestId("column-col-progress")
+      .locator("article")
+      .evaluateAll((cards) => cards.map((el) => el.dataset.testid));
+    expect(order).toEqual(expected.map((id) => `card-${id}`));
+  });
+}

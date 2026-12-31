@@ -39,9 +39,20 @@ export const KanbanBoard = () => {
       return;
     }
 
+    const activeRect = active.rect.current.translated;
+    const insertAfter =
+      activeRect !== null &&
+      activeRect.top + activeRect.height / 2 >
+        over.rect.top + over.rect.height / 2;
+
     setBoard((prev) => ({
       ...prev,
-      columns: moveCard(prev.columns, active.id as string, over.id as string),
+      columns: moveCard(
+        prev.columns,
+        active.id as string,
+        over.id as string,
+        insertAfter
+      ),
     }));
   };
 

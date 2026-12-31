@@ -84,7 +84,8 @@ const findColumnId = (columns: Column[], id: string) => {
 export const moveCard = (
   columns: Column[],
   activeId: string,
-  overId: string
+  overId: string,
+  insertAfter = false
 ): Column[] => {
   const activeColumnId = findColumnId(columns, activeId);
   const overColumnId = findColumnId(columns, overId);
@@ -146,8 +147,7 @@ export const moveCard = (
     nextOverCardIds.push(activeId);
   } else {
     const overIndex = overColumn.cardIds.indexOf(overId);
-    const insertIndex = overIndex === -1 ? nextOverCardIds.length : overIndex;
-    nextOverCardIds.splice(insertIndex, 0, activeId);
+    nextOverCardIds.splice(insertAfter ? overIndex + 1 : overIndex, 0, activeId);
   }
 
   return columns.map((column) => {

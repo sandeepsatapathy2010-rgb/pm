@@ -17,6 +17,12 @@ describe("moveCard", () => {
     expect(result[1].cardIds).toEqual(["card-2", "card-3"]);
   });
 
+  it("inserts after the target card when requested", () => {
+    const result = moveCard(baseColumns, "card-2", "card-3", true);
+    expect(result[0].cardIds).toEqual(["card-1"]);
+    expect(result[1].cardIds).toEqual(["card-3", "card-2"]);
+  });
+
   it("drops cards to the end of a column", () => {
     const result = moveCard(baseColumns, "card-1", "col-b");
     expect(result[0].cardIds).toEqual(["card-2"]);
