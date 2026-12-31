@@ -5,12 +5,14 @@ Scope: the whole repository as it stands in the working tree, including staged, 
 
 ## Status
 
-H1, H2, H3, H4 and M6 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
+H1, H2, H3, H4, M1, M2, M3 and M6 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
 
 - M6 was fixed with H3 because Next.js 16.5.3 type-checks the test files during the build and failed on them. The suggested `typecheck` script was not added.
 - After H3, `npm audit` reports 0 vulnerabilities in production dependencies. 7 remain in dev-only test tools (2 critical, 5 moderate); clearing them needs the major upgrade to Vitest 5.
 - H2 is covered by a new unit test and two browser tests that check card order.
-- New finding, low priority: the dev server logs a hydration warning because dnd-kit's generated `aria-describedby` IDs differ between server and browser. Passing a fixed `id` to `DndContext` should resolve it.
+- M1, M2 and M3 are covered by new browser tests. For M3, mouse and touch can still drag from anywhere on a card; the new handle is what keyboard and screen reader users operate.
+- Also fixed: the dev server logged a hydration warning because dnd-kit's generated IDs differed between server and browser. `DndContext` now has a fixed `id`.
+- New finding, low priority: drag announcements for screen readers use card IDs (such as "card-1") rather than titles. Custom `announcements` on `DndContext` would fix it.
 
 ## Summary
 
@@ -76,7 +78,7 @@ There is no `uv.lock` in the repository. The Dockerfile's `uv.lock*` pattern hid
 
 ## Medium priority
 
-### M1. Dropping a card outside the board moves it
+### M1. Dropping a card outside the board moves it [Fixed]
 
 `frontend/src/components/KanbanBoard.tsx:138` - Reproduced
 
@@ -84,7 +86,7 @@ There is no `uv.lock` in the repository. The Dockerfile's `uv.lock*` pattern hid
 
 **Action:** use a collision strategy that first requires the pointer to be within a column (`pointerWithin`), then picks the closest card. Fix together with H2.
 
-### M2. Cards cannot be moved by touch
+### M2. Cards cannot be moved by touch [Fixed]
 
 `frontend/src/components/KanbanBoard.tsx:22`, `frontend/src/components/KanbanCard.tsx` - Reproduced with emulated touch input
 
@@ -92,7 +94,7 @@ Only `PointerSensor` is configured, and cards have `touch-action: auto`. On an e
 
 **Action:** use `MouseSensor` plus `TouchSensor` with a short press delay, so swiping still scrolls the page.
 
-### M3. Cards cannot be moved by keyboard, though screen readers say they can
+### M3. Cards cannot be moved by keyboard, though screen readers say they can [Fixed]
 
 `frontend/src/components/KanbanBoard.tsx:22`, `frontend/src/components/KanbanCard.tsx:29` - Reproduced
 

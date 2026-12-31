@@ -17,11 +17,13 @@ client-side demo of a single five-column Kanban board.
   - Owns current board state in React.
   - Initializes from `initialData` in `src/lib/kanban.ts`.
   - Provides drag/drop context, column rename, card add, and card delete behavior.
+  - Configures mouse, touch, and keyboard dragging. Dropping outside every column cancels.
 - `src/components/KanbanColumn.tsx`
   - Renders one fixed demo column.
   - Provides a column title input and add-card form.
 - `src/components/KanbanCard.tsx`
-  - Renders a sortable card.
+  - Renders a sortable card. Mouse and touch drag from anywhere on the card; the handle
+    button is the keyboard control.
   - Provides delete behavior.
 - `src/components/NewCardForm.tsx`
   - Provides inline card creation.
@@ -74,7 +76,8 @@ Cards are stored by ID and are also referenced by ID in each column's `cardIds` 
 
 - `src/components/KanbanBoard.test.tsx` covers board rendering and basic interactions.
 - `src/lib/kanban.test.ts` covers card move behavior.
-- `tests/kanban.spec.ts` covers browser loading, card creation, and cross-column movement.
+- `tests/kanban.spec.ts` covers browser loading, card creation, and mouse, touch, and
+  keyboard movement.
 
 ## Styling
 

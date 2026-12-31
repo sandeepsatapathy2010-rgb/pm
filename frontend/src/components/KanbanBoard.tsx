@@ -4,13 +4,18 @@ import { useMemo, useState } from "react";
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   closestCorners,
+  pointerWithin,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { createId, initialData, moveCard, type BoardData } from "@/lib/kanban";
@@ -20,10 +25,37 @@ export const KanbanBoard = () => {
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: 6 },
+    }),
+    // The press delay lets a swipe scroll the page instead of dragging a card.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  // Mouse and touch drags only target the column under the pointer, so dropping
+  // outside every column cancels. Keyboard drags have no pointer.
+  const collisionDetection: CollisionDetection = (args) => {
+    if (!args.pointerCoordinates) {
+      return closestCorners(args);
+    }
+    const hitIds = pointerWithin(args).map((collision) => collision.id);
+    const column = board.columns.find(({ id }) => hitIds.includes(id));
+    if (!column) {
+      return [];
+    }
+    const targetIds = column.cardIds.length > 0 ? column.cardIds : [column.id];
+    return closestCorners({
+      ...args,
+      droppableContainers: args.droppableContainers.filter(({ id }) =>
+        targetIds.includes(id as string)
+      ),
+    });
+  };
 
   const cardsById = useMemo(() => board.cards, [board.cards]);
 
@@ -41,6 +73,7 @@ export const KanbanBoard = () => {
 
     const activeRect = active.rect.current.translated;
     const insertAfter =
+      !(event.activatorEvent instanceof KeyboardEvent) &&
       activeRect !== null &&
       activeRect.top + activeRect.height / 2 >
         over.rect.top + over.rect.height / 2;
@@ -145,8 +178,9 @@ export const KanbanBoard = () => {
         </header>
 
         <DndContext
+          id="board"
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={collisionDetection}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
