@@ -91,11 +91,11 @@
 
 ## Phase 5: Database modeling
 
-- [ ] Propose a normalized SQLite schema for users, boards, columns, cards, and AI chat history if persisted.
-- [ ] Save the proposed schema as JSON in `docs/`.
-- [ ] Document relationships, identifiers, ordering, timestamps, constraints, and future-migration assumptions.
-- [ ] Include the MVP rule that each user has one board.
-- [ ] Include fixed column IDs and rename support without allowing MVP column creation or deletion.
+- [x] Propose a normalized SQLite schema for users, boards, columns, cards, and AI chat history if persisted.
+- [x] Save the proposed schema as JSON in `docs/`.
+- [x] Document relationships, identifiers, ordering, timestamps, constraints, and future-migration assumptions.
+- [x] Include the MVP rule that each user has one board.
+- [x] Include fixed column IDs and rename support without allowing MVP column creation or deletion.
 - [ ] Request user sign-off before implementation.
 
 **Tests**
@@ -108,6 +108,8 @@
 - The database proposal is complete enough to implement without guessing.
 - The user explicitly approves it.
 - The schema supports multiple future users and one board per user for MVP.
+
+**Status:** Proposed in `DATABASE.md` and `schema.json`. Awaiting approval, including the decision on AI chat history.
 
 ## Phase 6: Backend board API
 

@@ -1,0 +1,42 @@
+{
+  "database": "sqlite",
+  "version": 1,
+  "tables": {
+    "users": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY",
+        "username": "TEXT NOT NULL UNIQUE",
+        "created_at": "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP"
+      }
+    },
+    "boards": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY",
+        "user_id": "INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE"
+      }
+    },
+    "columns": {
+      "columns": {
+        "id": "TEXT PRIMARY KEY NOT NULL",
+        "board_id": "INTEGER NOT NULL REFERENCES boards(id) ON DELETE CASCADE",
+        "title": "TEXT NOT NULL CHECK (length(trim(title)) > 0)",
+        "position": "INTEGER NOT NULL CHECK (position BETWEEN 0 AND 4)"
+      },
+      "constraints": ["UNIQUE (board_id, position)"]
+    },
+    "cards": {
+      "columns": {
+        "id": "TEXT PRIMARY KEY NOT NULL",
+        "column_id": "TEXT NOT NULL REFERENCES columns(id) ON DELETE CASCADE",
+        "title": "TEXT NOT NULL CHECK (length(trim(title)) > 0)",
+        "details": "TEXT NOT NULL DEFAULT ''",
+        "position": "INTEGER NOT NULL CHECK (position >= 0)",
+        "created_at": "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP",
+        "updated_at": "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP"
+      }
+    }
+  },
+  "indexes": {
+    "cards_by_column": "cards (column_id, position)"
+  }
+}
