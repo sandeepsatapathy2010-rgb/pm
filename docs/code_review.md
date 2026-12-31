@@ -5,7 +5,7 @@ Scope: the whole repository as it stands in the working tree, including staged, 
 
 ## Status
 
-H1 to H4, M1 to M4, M6 and M7 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
+H1 to H4, M1 to M4, M6, M7, L3, L5 and L6 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
 
 - M6 was fixed with H3 because Next.js 16.5.3 type-checks the test files during the build and failed on them. The suggested `typecheck` script was not added.
 - After H3, `npm audit` reports 0 vulnerabilities in production dependencies. 7 remain in dev-only test tools (2 critical, 5 moderate); clearing them needs the major upgrade to Vitest 5.
@@ -158,7 +158,7 @@ Gray `#888888` on white is 3.54:1, and blue `#209dd7` on white is 3.06:1. WCAG A
 
 **Action:** restore the previous title when a blank one is submitted, add a visible focus style, and give the inputs distinct labels. In Phase 7, save the title on blur or Enter; the current handler fires on every keystroke and would send one request per character.
 
-### L3. Long words overflow the card
+### L3. Long words overflow the card [Fixed]
 
 `frontend/src/components/KanbanCard.tsx:33` - Reproduced
 
@@ -174,7 +174,7 @@ The risk is low for a local app, but it is easy to fix now and harder once a dat
 
 **Action:** add a non-root user before Phase 6, and make sure it owns the database directory.
 
-### L5. Unused and generated files
+### L5. Unused and generated files [Fixed]
 
 By inspection
 
@@ -186,7 +186,7 @@ By inspection
 
 **Action:** untrack the generated file and add `/test-results/` to `frontend/.gitignore`. Remove the unused items and fix the plural.
 
-### L6. Documentation is out of date
+### L6. Documentation is out of date [Fixed]
 
 By inspection
 

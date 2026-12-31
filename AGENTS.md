@@ -23,14 +23,14 @@ For the MVP, this will run locally (in a docker container)
 - Python FastAPI backend, including serving the static NextJS site at /
 - Everything packaged into a Docker container
 - Use "uv" as the package manager for python in the Docker container
-- Use OpenRouter for the AI calls. An OPENROUTER_API_KEY is in .env in the project root
+- Use OpenRouter for the AI calls. Put OPENROUTER_API_KEY in .env in the project root (copy .env.example)
 - Use `openai/gpt-oss-120b` as the model
 - Use SQLLite local database for the database, creating a new db if it doesn't exist
 - Start and Stop server scripts for Mac, PC, Linux in scripts/
 
-## Starting Point
+## Current State
 
-A working MVP of the frontend has been built and is already in frontend. This is not yet designed for the Docker setup. It's a pure frontend-only demo.
+The frontend in frontend/ is a working Kanban demo with in-memory state. It is built as a static export and served by the FastAPI backend from a single Docker container. Sign in, persistence, card editing and AI chat are not built yet.
 
 ## Color Scheme
 

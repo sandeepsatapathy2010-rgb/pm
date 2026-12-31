@@ -52,7 +52,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:8000 npm run test:e2e
 
 ## Architecture
 
-One container serves everything. The Dockerfile builds the Next.js app as a static export (`output: "export"`), copies it to `frontend/out`, and FastAPI (`backend/main.py`) serves it at `/`. There is no Next.js server in production, so API routes, server actions and other server-only Next.js features are unavailable; `npm run start` does not apply. Server behavior belongs in FastAPI under `/api`.
+One container serves everything. The Dockerfile builds the Next.js app as a static export (`output: "export"`), copies it to `frontend/out`, and FastAPI (`backend/main.py`) serves it at `/`. There is no Next.js server in production, so API routes, server actions and other server-only Next.js features are unavailable. Server behavior belongs in FastAPI under `/api`.
 
 - **Route order matters.** `backend/main.py` mounts static files at `/`, which catches every path not already matched. Register API routes above the mount.
 - **Two modes for `/`.** If `frontend/out` exists at import time, FastAPI serves it; otherwise it serves the placeholder `backend/static/index.html`. A stale local `frontend/out` will be served silently when running the backend outside Docker.
@@ -60,4 +60,4 @@ One container serves everything. The Dockerfile builds the Next.js app as a stat
 
 ## Status
 
-The app is being built in the phases in `docs/PLAN.md`. Sign-in, SQLite, persistence, card editing and AI chat are described in AGENTS.md but not implemented yet. The checkboxes for phases 2 and 3 are unticked even though the Docker, static export and script files exist, so check the code rather than relying on them. Phase 5 (database schema) requires user sign-off before implementation.
+The app is being built in the phases in `docs/PLAN.md`; phases 1 to 3 are complete. Sign-in, SQLite, persistence, card editing and AI chat are described in AGENTS.md but not implemented yet. Phase 5 (database schema) requires user sign-off before implementation. Open review findings are in `docs/code_review.md`.

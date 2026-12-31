@@ -16,14 +16,14 @@
 
 ## Phase 2: Docker and application scaffolding
 
-- [ ] Create the FastAPI backend package and application entry point.
-- [ ] Add `uv` dependencies and a Python Docker build.
-- [ ] Create the Next.js production export configuration.
-- [ ] Add a FastAPI route that serves the static Next.js export at `/`.
-- [ ] Add a backend health or example API route.
-- [ ] Add Mac, Linux, and Windows start and stop scripts.
-- [ ] Add Docker build and run configuration.
-- [ ] Return to the documented Docker commands if root-cause debugging is needed.
+- [x] Create the FastAPI backend package and application entry point.
+- [x] Add `uv` dependencies and a Python Docker build.
+- [x] Create the Next.js production export configuration.
+- [x] Add a FastAPI route that serves the static Next.js export at `/`.
+- [x] Add a backend health or example API route.
+- [x] Add Mac, Linux, and Windows start and stop scripts.
+- [x] Add Docker build and run configuration.
+- [x] Return to the documented Docker commands if root-cause debugging is needed.
 
 **Tests**
 - Build the Docker image.
@@ -39,13 +39,15 @@
 - Start and stop scripts work on their supported platforms.
 - No host-only runtime assumption is required.
 
+**Status:** Complete. The Windows scripts have not been tested. The missing-dependency test does not apply yet because the API has no dependencies.
+
 ## Phase 3: Static frontend integration
 
-- [ ] Configure Next.js for static export.
-- [ ] Copy or build the frontend export into the Docker image.
-- [ ] Confirm FastAPI serves Next.js routes and assets.
-- [ ] Preserve the existing Kanban demo behavior.
-- [ ] Run frontend unit and browser tests after static export changes.
+- [x] Configure Next.js for static export.
+- [x] Copy or build the frontend export into the Docker image.
+- [x] Confirm FastAPI serves Next.js routes and assets.
+- [x] Preserve the existing Kanban demo behavior.
+- [x] Run frontend unit and browser tests after static export changes.
 
 **Tests**
 - Run `npm run test:unit`.
@@ -58,6 +60,8 @@
 - `/` displays the demo Kanban board from the static export.
 - Existing column rename, card add/delete, and drag/drop behavior remain functional.
 - The static export loads cleanly in Docker.
+
+**Status:** Complete.
 
 ## Phase 4: Sign-in experience
 
