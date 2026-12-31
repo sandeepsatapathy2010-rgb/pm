@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from backend import auth
 from backend.conftest import VALID
 
 
@@ -32,6 +33,17 @@ def test_login_rejects_invalid_credentials(
 
     assert response.status_code == 401
     assert "set-cookie" not in response.headers
+
+
+@pytest.mark.parametrize("password", ["", "password"])
+def test_nobody_can_sign_in_without_a_configured_password(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, password: str
+) -> None:
+    monkeypatch.setitem(auth.USERS, "user", "")
+
+    response = client.post("/api/login", json={"username": "user", "password": password})
+
+    assert response.status_code == 401
 
 
 def test_unknown_session_is_rejected(client: TestClient) -> None:

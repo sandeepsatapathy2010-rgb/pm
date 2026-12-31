@@ -20,6 +20,8 @@ export default defineConfig({
     command:
       "docker compose -p pm-test -f compose.yml -f compose.test.yml up --build --force-recreate",
     cwd: "..",
+    // Only for the temporary test container. Overrides the real one in .env.
+    env: { APP_PASSWORD: "password" },
     url: `${baseURL}/api/hello`,
     reuseExistingServer: false,
     timeout: 300_000,

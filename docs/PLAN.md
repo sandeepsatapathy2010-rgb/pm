@@ -85,6 +85,8 @@
 - Logout is immediate and complete.
 - No board data is exposed through the sign-in UI.
 
+**Later change:** The password is no longer hardcoded. It is set as `APP_PASSWORD` in `.env`.
+
 **Decision:** Sign-in is backend-session-backed. The backend keeps sessions in memory, keyed by a random token held in an HTTP-only, SameSite=Strict cookie. A session survives a page refresh and ends on sign-out, when the browser closes, or when the backend restarts.
 
 **Status:** Complete.

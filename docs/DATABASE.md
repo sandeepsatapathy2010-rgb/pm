@@ -35,7 +35,7 @@ There is deliberately no unique constraint on card position. SQLite checks uniqu
 
 ## Sign-in
 
-Passwords are not stored. For the MVP the backend still checks the hardcoded `user` / `password`, then uses the matching `users` row, which is created on first start. Real accounts would add a `password_hash` column.
+Passwords are not stored. For the MVP the backend checks the username `user` against `APP_PASSWORD` from `.env`, then uses the matching `users` row, which is created on first start. Real accounts would add a `password_hash` column.
 
 Sessions stay in memory, as decided in Phase 4.
 

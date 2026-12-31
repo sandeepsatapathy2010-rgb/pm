@@ -7,6 +7,8 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./data:/app/data
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in the .env file}
     env_file:
       - path: .env
         required: false

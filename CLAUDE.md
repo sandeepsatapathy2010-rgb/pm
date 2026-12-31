@@ -10,6 +10,8 @@ Requirements, technical decisions, color scheme and coding standards are in AGEN
 
 ## Commands
 
+Every `docker compose` command needs `APP_PASSWORD`, the password for the username `user`. Copy `.env.example` to `.env` and set it there.
+
 Full app (from the repo root, serves on http://localhost:8000):
 
 ```bash
