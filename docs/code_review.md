@@ -5,7 +5,7 @@ Scope: the whole repository as it stands in the working tree, including staged, 
 
 ## Status
 
-H1, H2, H3, H4, M1, M2, M3 and M6 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
+H1 to H4, M1 to M4, M6 and M7 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
 
 - M6 was fixed with H3 because Next.js 16.5.3 type-checks the test files during the build and failed on them. The suggested `typecheck` script was not added.
 - After H3, `npm audit` reports 0 vulnerabilities in production dependencies. 7 remain in dev-only test tools (2 critical, 5 moderate); clearing them needs the major upgrade to Vitest 5.
@@ -102,7 +102,7 @@ Cards are focusable and carry the instruction "To pick up a draggable item, pres
 
 **Action:** add `KeyboardSensor` with `sortableKeyboardCoordinates`. Put the drag attributes and listeners on a dedicated handle rather than the whole card, so that Space or Enter on Remove does not start a drag. Add a keyboard browser test.
 
-### M4. The app is reachable from the local network
+### M4. The app is reachable from the local network [Fixed]
 
 `compose.yml:7` - By inspection; Docker reported the port bound to `0.0.0.0` and `[::]`
 
@@ -126,7 +126,7 @@ The MVP is meant to run locally, but anyone on the same network can reach port 8
 
 **Action:** reference `vitest/globals` instead (adding this reference cleared all the errors) and add a `"typecheck": "tsc --noEmit"` script.
 
-### M7. Test gaps
+### M7. Test gaps [Fixed]
 
 `backend/test_main.py:16`, `frontend/tests/kanban.spec.ts:40`, `frontend/playwright.config.ts:16` - By inspection
 
