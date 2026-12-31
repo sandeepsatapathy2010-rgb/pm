@@ -3,6 +3,15 @@
 Date: 2026-12-30
 Scope: the whole repository as it stands in the working tree, including staged, uncommitted work on top of `ae223d6`.
 
+## Status
+
+H1, H2, H3, H4 and M6 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
+
+- M6 was fixed with H3 because Next.js 16.5.3 type-checks the test files during the build and failed on them. The suggested `typecheck` script was not added.
+- After H3, `npm audit` reports 0 vulnerabilities in production dependencies. 7 remain in dev-only test tools (2 critical, 5 moderate); clearing them needs the major upgrade to Vitest 5.
+- H2 is covered by a new unit test and two browser tests that check card order.
+- New finding, low priority: the dev server logs a hydration warning because dnd-kit's generated `aria-describedby` IDs differ between server and browser. Passing a fixed `id` to `DndContext` should resolve it.
+
 ## Summary
 
 The code is small, readable and in line with the "keep it simple" standard. Board state is cleanly normalized, `moveCard` is a pure function, and one container serves the whole app. All existing tests and lint pass.
@@ -27,7 +36,7 @@ Features that `docs/PLAN.md` schedules for later (sign-in, persistence, card edi
 
 ## High priority
 
-### H1. The container installs packages at startup and fails offline
+### H1. The container installs packages at startup and fails offline [Fixed]
 
 `Dockerfile:16` - Reproduced
 
@@ -37,7 +46,7 @@ This makes startup depend on PyPI, and puts test tools in the running app.
 
 **Action:** change the start command to `uv run --no-dev uvicorn ...`. With that change, the same image started normally with no network. The documented test command (`docker compose run --rm app uv run python -m pytest backend`) is separate and still installs dev dependencies when needed.
 
-### H2. Cards cannot be dropped at the end of a column that has cards
+### H2. Cards cannot be dropped at the end of a column that has cards [Fixed]
 
 `frontend/src/lib/kanban.ts:149`, `frontend/src/components/KanbanBoard.tsx:138` - Reproduced
 
@@ -47,7 +56,7 @@ When a card is dropped below the last card in another column, it lands above tha
 
 **Action:** decide between "before" and "after" by comparing the dragged card's position with the target card's in `handleDragEnd`, and pass that to `moveCard`. Add a unit test for inserting after a card, and make the browser test check card order.
 
-### H3. Next.js version has known critical vulnerabilities
+### H3. Next.js version has known critical vulnerabilities [Fixed]
 
 `frontend/package.json:21` - Reproduced with `npm audit`
 
@@ -57,7 +66,7 @@ Actual exposure is limited. The advisories mostly concern Next.js server feature
 
 **Action:** upgrade `next` and `eslint-config-next` together to 16.5.3, the version `npm audit` recommends, then run `npm audit fix` without `--force`. Rerun lint, build, unit and browser tests.
 
-### H4. Python dependencies are not locked
+### H4. Python dependencies are not locked [Fixed]
 
 `Dockerfile:11`, `pyproject.toml` - Reproduced
 
@@ -107,7 +116,7 @@ The MVP is meant to run locally, but anyone on the same network can reach port 8
 
 **Action:** before Phase 6, add a catch-all for `/api/{path:path}` that returns a JSON 404. Register it after the real API routes and before the static mount.
 
-### M6. Type checking fails on the test files
+### M6. Type checking fails on the test files [Fixed]
 
 `frontend/src/test/vitest.d.ts:1` - Reproduced
 
