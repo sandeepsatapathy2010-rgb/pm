@@ -8,9 +8,9 @@ RUN npm run build
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS runtime
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1
-COPY pyproject.toml uv.lock* ./
-RUN uv sync --no-dev
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev
 COPY backend ./backend
 COPY --from=frontend-build /app/frontend/out ./frontend/out
 EXPOSE 8000
-CMD ["uv", "run", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uv", "run", "--no-dev", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
