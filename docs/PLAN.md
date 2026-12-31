@@ -168,11 +168,11 @@
 
 ## Phase 8: OpenRouter connectivity
 
-- [ ] Add an OpenRouter client using `OPENROUTER_API_KEY`.
-- [ ] Configure `openai/gpt-oss-120b` as the MVP model.
-- [ ] Add a backend connectivity endpoint or service method.
-- [ ] Prevent API keys from being exposed to the frontend or logs.
-- [ ] Document local environment-variable setup.
+- [x] Add an OpenRouter client using `OPENROUTER_API_KEY`.
+- [x] Configure `openai/gpt-oss-120b` as the MVP model.
+- [x] Add a backend connectivity endpoint or service method.
+- [x] Prevent API keys from being exposed to the frontend or logs.
+- [x] Document local environment-variable setup.
 
 **Tests**
 - Run a `2 + 2` connectivity call.
@@ -184,6 +184,8 @@
 **Success criteria**
 - The backend receives a successful OpenRouter response for `2 + 2`.
 - Failure states are explicit and do not leak credentials.
+
+**Status:** Built and tested with simulated responses. The live `2 + 2` check is still to be run, once `.env` has a key.
 
 ## Phase 9: AI structured board operations
 

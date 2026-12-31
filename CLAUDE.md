@@ -30,6 +30,12 @@ Without `uv` on the host, run them in the container. Source is copied into the i
 docker compose build && docker compose run --rm app uv run pytest backend
 ```
 
+Check the OpenRouter key and model with one real call, which should print 4. The key goes in `.env` (copy `.env.example`):
+
+```bash
+docker compose build && docker compose run --rm app uv run --no-dev python -m backend.ai
+```
+
 Frontend (from `frontend/`):
 
 ```bash
@@ -59,4 +65,4 @@ One container serves everything. The Dockerfile builds the Next.js app as a stat
 
 ## Status
 
-The app is being built in the phases in `docs/PLAN.md`; phases 1 to 7 are complete. AI chat is described in AGENTS.md but not implemented yet. Open review findings are in `docs/code_review.md`.
+The app is being built in the phases in `docs/PLAN.md`; phases 1 to 7 are complete. The OpenRouter client (`backend/ai.py`) exists, but AI chat is not implemented yet. Open review findings are in `docs/code_review.md`.
