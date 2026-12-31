@@ -1,12 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { columns } from "./board";
 
 const signIn = async (page: Page, password: string) => {
   await page.getByLabel("Username").fill("user");
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 };
-
-const columns = (page: Page) => page.locator('[data-testid^="column-"]');
 
 test("rejects invalid credentials", async ({ page }) => {
   await page.goto("/");

@@ -41,14 +41,10 @@ npm run test:unit
 npx vitest run src/lib/kanban.test.ts          # single file
 npx vitest run -t "renames a column"           # single test by name
 npm run test:e2e                               # needs: npx playwright install chromium
-npx playwright test -g "moves a card"          # single e2e test
+npx playwright test -g "edits a card"          # single e2e test
 ```
 
-Sign-in needs the backend, so start the container before using `npm run dev`. Playwright builds, starts and stops the container itself, and fails if port 8000 is already in use. To test an app that is already running, such as the dev server:
-
-```bash
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npm run test:e2e
-```
+Sign-in needs the backend, so start the container before using `npm run dev`. Playwright builds, starts and stops the container itself, and fails if port 8000 is already in use. The browser tests reset the board, so they run against a temporary database (`compose.test.yml`); never point them at a running app.
 
 ## Architecture
 
@@ -59,8 +55,8 @@ One container serves everything. The Dockerfile builds the Next.js app as a stat
 - **Sessions** are held in memory in `backend/auth.py`, so a backend restart signs everyone out. Protect new routes with a `CurrentUser` parameter. `AuthGate.tsx` asks `/api/me` on load and shows either the sign-in form or the board.
 - **`next.config.ts` differs by mode.** The static export cannot use rewrites, so the `/api` forwarding exists only under `npm run dev`.
 - **Database access** goes through `transaction()` in `backend/database.py`, which takes the write lock up front so concurrent card moves cannot overwrite each other. The operations in `backend/board.py` take an open transaction, so several can be combined into one all-or-nothing change. Every board change returns the whole board. The design is in `docs/DATABASE.md`.
-- **The frontend does not use the board API yet.** Board state lives entirely in `KanbanBoard.tsx`, in memory. `BoardData` is normalized: `cards` is a map by ID, and each column's ordered `cardIds` is the only record of a card's position. Adding or deleting a card must update both. Column and card IDs share one lookup in `moveCard` (`src/lib/kanban.ts`), because a drop target can be either, so they must never collide.
+- **Board state** in `KanbanBoard.tsx` mirrors the server. Every change goes through its `save` function, which sends requests one at a time and falls back to the last saved board on failure. Only card moves are shown before the server confirms them. `BoardData` is normalized: `cards` is a map by ID, and each column's ordered `cardIds` is the only record of a card's position. Column and card IDs share one lookup in `moveCard` (`src/lib/kanban.ts`), because a drop target can be either, so they must never collide.
 
 ## Status
 
-The app is being built in the phases in `docs/PLAN.md`; phases 1 to 6 are complete. Frontend persistence, card editing and AI chat are described in AGENTS.md but not implemented yet. Open review findings are in `docs/code_review.md`.
+The app is being built in the phases in `docs/PLAN.md`; phases 1 to 7 are complete. AI chat is described in AGENTS.md but not implemented yet. Open review findings are in `docs/code_review.md`.

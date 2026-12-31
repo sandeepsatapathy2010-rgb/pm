@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { SignInForm } from "@/components/SignInForm";
 import { isSignedIn, signOut } from "@/lib/auth";
@@ -16,6 +16,8 @@ export const AuthGate = () => {
       .catch(() => false)
       .then((signedIn) => setStatus(signedIn ? "signed-in" : "signed-out"));
   }, []);
+
+  const handleSessionExpired = useCallback(() => setStatus("signed-out"), []);
 
   const handleSignOut = async () => {
     try {
@@ -42,7 +44,10 @@ export const AuthGate = () => {
           Could not sign out. Please try again.
         </p>
       )}
-      <KanbanBoard onSignOut={handleSignOut} />
+      <KanbanBoard
+        onSignOut={handleSignOut}
+        onSessionExpired={handleSessionExpired}
+      />
     </>
   );
 };

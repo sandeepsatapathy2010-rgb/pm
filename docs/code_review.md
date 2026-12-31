@@ -5,14 +5,15 @@ Scope: the whole repository as it stands in the working tree, including staged, 
 
 ## Status
 
-All findings are fixed except L1 and L2. The rest of this report describes the code as it was reviewed.
+All findings are fixed except L1, which needs a decision from the owner. The rest of this report describes the code as it was reviewed.
 
 - M6 was fixed with H3 because Next.js 16.5.3 type-checks the test files during the build and failed on them. The suggested `typecheck` script was not added.
 - After H3, `npm audit` reports 0 vulnerabilities in production dependencies. 7 remain in dev-only test tools (2 critical, 5 moderate); clearing them needs the major upgrade to Vitest 5.
 - H2 is covered by a new unit test and two browser tests that check card order.
 - M1, M2 and M3 are covered by new browser tests. For M3, mouse and touch can still drag from anywhere on a card; the new handle is what keyboard and screen reader users operate.
 - Also fixed: the dev server logged a hydration warning because dnd-kit's generated IDs differed between server and browser. `DndContext` now has a fixed `id`.
-- New finding, low priority: drag announcements for screen readers use card IDs (such as "card-1") rather than titles. Custom `announcements` on `DndContext` would fix it.
+- Also fixed: drag announcements for screen readers now use card and column titles rather than IDs.
+- Since Phase 7 the browser tests always run against a temporary database, so the base URL override suggested in M7 was removed.
 
 ## Summary
 
@@ -147,7 +148,7 @@ Gray `#888888` on white is 3.54:1, and blue `#209dd7` on white is 3.06:1. WCAG A
 
 **Action:** these colors are set in `AGENTS.md`, so this is the owner's decision. Darker shades for small text would keep the palette recognizable.
 
-### L2. Column title and card form labelling
+### L2. Column title and card form labelling [Fixed]
 
 `frontend/src/components/KanbanColumn.tsx:44-46`, `frontend/src/components/NewCardForm.tsx:32` - Blank title and duplicate labels reproduced; the rest by inspection
 

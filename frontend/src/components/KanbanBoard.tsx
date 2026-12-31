@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -11,21 +11,28 @@ import {
   useSensors,
   closestCorners,
   pointerWithin,
+  type Announcements,
   type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
+  type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
-import { createId, initialData, moveCard, type BoardData } from "@/lib/kanban";
+import * as api from "@/lib/api";
+import { moveCard, type BoardData } from "@/lib/kanban";
 
 type KanbanBoardProps = {
   onSignOut: () => void;
+  onSessionExpired: () => void;
 };
 
-export const KanbanBoard = ({ onSignOut }: KanbanBoardProps) => {
-  const [board, setBoard] = useState<BoardData>(() => initialData);
+export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) => {
+  const [board, setBoard] = useState<BoardData | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -40,6 +47,85 @@ export const KanbanBoard = ({ onSignOut }: KanbanBoardProps) => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  // The last board the server returned, restored when a save fails.
+  const savedBoard = useRef<BoardData | null>(null);
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const pendingSaves = useRef(0);
+
+  useEffect(() => {
+    api.getBoard().then(
+      (loaded) => {
+        savedBoard.current = loaded;
+        setBoard(loaded);
+      },
+      (error) => {
+        if (api.isSessionExpired(error)) {
+          onSessionExpired();
+        } else {
+          setLoadFailed(true);
+        }
+      }
+    );
+  }, [loadAttempt, onSessionExpired]);
+
+  // Saves run one at a time, and the screen catches up with the server once the
+  // last one finishes, so a slow response cannot undo a newer change.
+  const save = async (request: () => Promise<BoardData>) => {
+    setSaveFailed(false);
+    pendingSaves.current += 1;
+
+    const attempt = saveQueue.current.then(async () => {
+      try {
+        savedBoard.current = await request();
+        return true;
+      } catch (error) {
+        if (api.isSessionExpired(error)) {
+          onSessionExpired();
+          return false;
+        }
+        setSaveFailed(true);
+        savedBoard.current = await api.getBoard().catch(() => savedBoard.current);
+        return false;
+      }
+    });
+    saveQueue.current = attempt;
+
+    const saved = await attempt;
+    pendingSaves.current -= 1;
+    if (pendingSaves.current === 0) {
+      setBoard(savedBoard.current);
+    }
+    return saved;
+  };
+
+  if (!board) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6">
+        {loadFailed ? (
+          <>
+            <p role="alert" className="text-sm font-semibold">
+              Could not load your board.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadFailed(false);
+                setLoadAttempt((attempt) => attempt + 1);
+              }}
+              className="rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          <p role="status" className="text-sm text-[var(--gray-text)]">
+            Loading your board...
+          </p>
+        )}
+      </main>
+    );
+  }
 
   // Mouse and touch drags only target the column under the pointer, so dropping
   // outside every column cancels. Keyboard drags have no pointer.
@@ -80,59 +166,33 @@ export const KanbanBoard = ({ onSignOut }: KanbanBoardProps) => {
       activeRect.top + activeRect.height / 2 >
         over.rect.top + over.rect.height / 2;
 
-    setBoard((prev) => ({
-      ...prev,
-      columns: moveCard(
-        prev.columns,
-        active.id as string,
-        over.id as string,
-        insertAfter
-      ),
-    }));
+    const cardId = active.id as string;
+    const columns = moveCard(board.columns, cardId, over.id as string, insertAfter);
+    const target = columns.find((column) => column.cardIds.includes(cardId));
+    if (columns === board.columns || !target) {
+      return;
+    }
+
+    // Show the move right away; dragging would feel broken if it waited.
+    setBoard({ ...board, columns });
+    void save(() => api.moveCard(cardId, target.id, target.cardIds.indexOf(cardId)));
   };
 
-  const handleRenameColumn = (columnId: string, title: string) => {
-    setBoard((prev) => ({
-      ...prev,
-      columns: prev.columns.map((column) =>
-        column.id === columnId ? { ...column, title } : column
-      ),
-    }));
-  };
+  const titleOf = (id: UniqueIdentifier) =>
+    board.cards[id]?.title ??
+    board.columns.find((column) => column.id === id)?.title;
 
-  const handleAddCard = (columnId: string, title: string, details: string) => {
-    const id = createId("card");
-    setBoard((prev) => ({
-      ...prev,
-      cards: {
-        ...prev.cards,
-        [id]: { id, title, details: details || "No details yet." },
-      },
-      columns: prev.columns.map((column) =>
-        column.id === columnId
-          ? { ...column, cardIds: [...column.cardIds, id] }
-          : column
-      ),
-    }));
-  };
-
-  const handleDeleteCard = (columnId: string, cardId: string) => {
-    setBoard((prev) => {
-      return {
-        ...prev,
-        cards: Object.fromEntries(
-          Object.entries(prev.cards).filter(([id]) => id !== cardId)
-        ),
-        columns: prev.columns.map((column) =>
-          column.id === columnId
-            ? {
-                ...column,
-                cardIds: column.cardIds.filter((id) => id !== cardId),
-              }
-            : column
-        ),
-      };
-    });
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${titleOf(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over
+        ? `${titleOf(active.id)} is over ${titleOf(over.id)}.`
+        : `${titleOf(active.id)} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${titleOf(active.id)} was dropped on ${titleOf(over.id)}.`
+        : `${titleOf(active.id)} was returned to its place.`,
+    onDragCancel: ({ active }) => `Moving ${titleOf(active.id)} was cancelled.`,
   };
 
   const activeCard = activeCardId ? board.cards[activeCardId] : null;
@@ -190,6 +250,7 @@ export const KanbanBoard = ({ onSignOut }: KanbanBoardProps) => {
 
         <DndContext
           id="board"
+          accessibility={{ announcements }}
           sensors={sensors}
           collisionDetection={collisionDetection}
           onDragStart={handleDragStart}
@@ -201,9 +262,16 @@ export const KanbanBoard = ({ onSignOut }: KanbanBoardProps) => {
                 key={column.id}
                 column={column}
                 cards={column.cardIds.map((cardId) => board.cards[cardId])}
-                onRename={handleRenameColumn}
-                onAddCard={handleAddCard}
-                onDeleteCard={handleDeleteCard}
+                onRename={(columnId, title) =>
+                  save(() => api.renameColumn(columnId, title))
+                }
+                onAddCard={(columnId, title, details) =>
+                  save(() => api.createCard(columnId, title, details))
+                }
+                onUpdateCard={(cardId, title, details) =>
+                  save(() => api.updateCard(cardId, title, details))
+                }
+                onDeleteCard={(cardId) => void save(() => api.deleteCard(cardId))}
               />
             ))}
           </section>
@@ -215,6 +283,15 @@ export const KanbanBoard = ({ onSignOut }: KanbanBoardProps) => {
             ) : null}
           </DragOverlay>
         </DndContext>
+
+        {saveFailed && (
+          <p
+            role="alert"
+            className="fixed bottom-6 left-1/2 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-[var(--navy-dark)] px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow)]"
+          >
+            Could not save that change. Please try again.
+          </p>
+        )}
       </main>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import clsx from "clsx";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -8,9 +9,42 @@ import { NewCardForm } from "@/components/NewCardForm";
 type KanbanColumnProps = {
   column: Column;
   cards: Card[];
-  onRename: (columnId: string, title: string) => void;
-  onAddCard: (columnId: string, title: string, details: string) => void;
-  onDeleteCard: (columnId: string, cardId: string) => void;
+  onRename: (columnId: string, title: string) => Promise<boolean>;
+  onAddCard: (columnId: string, title: string, details: string) => Promise<boolean>;
+  onUpdateCard: (cardId: string, title: string, details: string) => Promise<boolean>;
+  onDeleteCard: (cardId: string) => void;
+};
+
+type ColumnTitleProps = {
+  title: string;
+  onRename: (title: string) => Promise<boolean>;
+};
+
+const ColumnTitle = ({ title, onRename }: ColumnTitleProps) => {
+  const [draft, setDraft] = useState(title);
+
+  const handleBlur = async () => {
+    const nextTitle = draft.trim();
+    if (!nextTitle || nextTitle === title || !(await onRename(nextTitle))) {
+      setDraft(title);
+    }
+  };
+
+  return (
+    <input
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={handleBlur}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.currentTarget.blur();
+        }
+      }}
+      maxLength={200}
+      className="mt-3 w-full rounded bg-transparent font-display text-lg font-semibold text-[var(--navy-dark)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-blue)]"
+      aria-label={`${title} column title`}
+    />
+  );
 };
 
 export const KanbanColumn = ({
@@ -18,6 +52,7 @@ export const KanbanColumn = ({
   cards,
   onRename,
   onAddCard,
+  onUpdateCard,
   onDeleteCard,
 }: KanbanColumnProps) => {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
@@ -39,11 +74,10 @@ export const KanbanColumn = ({
               {cards.length} {cards.length === 1 ? "card" : "cards"}
             </span>
           </div>
-          <input
-            value={column.title}
-            onChange={(event) => onRename(column.id, event.target.value)}
-            className="mt-3 w-full bg-transparent font-display text-lg font-semibold text-[var(--navy-dark)] outline-none"
-            aria-label="Column title"
+          <ColumnTitle
+            key={column.title}
+            title={column.title}
+            onRename={(title) => onRename(column.id, title)}
           />
         </div>
       </div>
@@ -53,7 +87,8 @@ export const KanbanColumn = ({
             <KanbanCard
               key={card.id}
               card={card}
-              onDelete={(cardId) => onDeleteCard(column.id, cardId)}
+              onUpdate={onUpdateCard}
+              onDelete={onDeleteCard}
             />
           ))}
         </SortableContext>

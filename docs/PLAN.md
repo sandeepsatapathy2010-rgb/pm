@@ -87,7 +87,7 @@
 
 **Decision:** Sign-in is backend-session-backed. The backend keeps sessions in memory, keyed by a random token held in an HTTP-only, SameSite=Strict cookie. A session survives a page refresh and ends on sign-out, when the browser closes, or when the backend restarts.
 
-**Status:** Complete. The demo board data is still part of the public JavaScript bundle until Phase 7 loads it from the API.
+**Status:** Complete.
 
 ## Phase 5: Database modeling
 
@@ -137,17 +137,17 @@
 - All board mutations persist and survive restart.
 - Board operations remain consistent under repeated requests.
 
-**Status:** Complete. The frontend does not use the board API until Phase 7.
+**Status:** Complete.
 
 ## Phase 7: Frontend and backend persistence
 
-- [ ] Replace demo `useState` board initialization with backend loading.
-- [ ] Add API calls for board loading and mutations.
-- [ ] Add card editing to the existing UI.
-- [ ] Keep drag/drop, rename, add, edit, and delete behavior responsive.
-- [ ] Add loading, empty, and mutation-error states.
-- [ ] Refresh local state only after a successful mutation or from the authoritative response.
-- [ ] Preserve the existing visual design and color scheme.
+- [x] Replace demo `useState` board initialization with backend loading.
+- [x] Add API calls for board loading and mutations.
+- [x] Add card editing to the existing UI.
+- [x] Keep drag/drop, rename, add, edit, and delete behavior responsive.
+- [x] Add loading, empty, and mutation-error states.
+- [x] Refresh local state only after a successful mutation or from the authoritative response.
+- [x] Preserve the existing visual design and color scheme.
 
 **Tests**
 - Unit-test API client functions and board state updates.
@@ -163,6 +163,8 @@
 - Every supported board action persists.
 - Reloading restores the same board.
 - UI failures are visible and do not silently corrupt state.
+
+**Status:** Complete. Card moves are shown before the server confirms them and are undone if saving fails.
 
 ## Phase 8: OpenRouter connectivity
 

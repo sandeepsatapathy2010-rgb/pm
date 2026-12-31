@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The frontend is a Next.js 16, React 19, TypeScript application that currently provides a
-client-side demo of a single five-column Kanban board.
+The frontend is a Next.js 16, React 19, TypeScript application that provides a
+single five-column Kanban board, saved through the backend API.
 
 ## Routes
 
@@ -18,17 +18,20 @@ client-side demo of a single five-column Kanban board.
 - `src/components/SignInForm.tsx`
   - Provides the sign-in form and its errors.
 - `src/components/KanbanBoard.tsx`
-  - Owns current board state in React.
-  - Initializes from `initialData` in `src/lib/kanban.ts`.
-  - Provides drag/drop context, column rename, card add, and card delete behavior.
+  - Loads the board from the API and owns its state in React.
+  - Saves every change through `save`, which queues requests and restores the last saved
+    board on failure. Card moves show immediately; other changes wait for the server.
+  - Provides drag/drop context and screen reader announcements.
   - Configures mouse, touch, and keyboard dragging. Dropping outside every column cancels.
 - `src/components/KanbanColumn.tsx`
-  - Renders one fixed demo column.
-  - Provides a column title input and add-card form.
+  - Renders one fixed column.
+  - Provides a column title input, saved on blur or Enter, and an add-card form.
 - `src/components/KanbanCard.tsx`
   - Renders a sortable card. Mouse and touch drag from anywhere on the card; the handle
     button is the keyboard control.
-  - Provides delete behavior.
+  - Provides edit and delete behavior.
+- `src/components/CardForm.tsx`
+  - Provides the title and details form shared by adding and editing.
 - `src/components/NewCardForm.tsx`
   - Provides inline card creation.
 - `src/components/KanbanCardPreview.tsx`
@@ -36,10 +39,10 @@ client-side demo of a single five-column Kanban board.
 
 ## Board model
 
-`src/lib/kanban.ts` defines `BoardData`, `Column`, `Card`, initial demo data, card ID creation,
-and the `moveCard` helper.
+`src/lib/kanban.ts` defines `BoardData`, `Column`, `Card`, and the `moveCard` helper.
+`src/lib/api.ts` holds the board API calls. IDs and the sample board come from the backend.
 
-The demo currently has five fixed columns:
+There are five fixed columns, named as follows until the user renames them:
 
 - Backlog
 - Discovery
@@ -53,12 +56,13 @@ Cards are stored by ID and are also referenced by ID in each column's `cardIds` 
 
 - Columns can be renamed.
 - Cards can be created in a column.
-- Cards can be deleted.
+- Cards can be edited and deleted.
 - Cards can be reordered within a column.
 - Cards can be moved between columns.
-- Board state is in-memory only and resets on page reload.
+- Every change is saved and survives a page reload.
 - Users sign in and out through the backend; `src/lib/auth.ts` holds the API calls.
-- The board API exists in the backend but is not used here yet. There is no persistence, card editing, or AI chat yet.
+- An expired session returns the user to the sign-in form.
+- There is no AI chat yet.
 
 ## Libraries
 
@@ -74,17 +78,19 @@ Cards are stored by ID and are also referenced by ID in each column's `cardIds` 
 - `npm run build` builds the application.
 - `npm run lint` runs ESLint.
 - `npm run test:unit` runs Vitest.
-- `npm run test:e2e` runs Playwright against a container it starts itself.
+- `npm run test:e2e` runs Playwright against a container it starts itself, with a
+  temporary database set up by `compose.test.yml`.
 - `npm run test:all` runs unit and browser tests.
 
 ## Testing files
 
-- `src/components/KanbanBoard.test.tsx` covers board rendering and basic interactions.
+- `src/components/KanbanBoard.test.tsx` covers loading, saving, and save failures.
+- `src/lib/api.test.ts` covers the board API calls.
 - `src/lib/kanban.test.ts` covers card move behavior.
 - `src/components/AuthGate.test.tsx` covers sign-in, sign-out, and their errors.
 - `tests/auth.spec.ts` covers sign-in, refresh, and sign-out in the browser.
-- `tests/kanban.spec.ts` covers browser loading, card creation, and mouse, touch, and
-  keyboard movement.
+- `tests/kanban.spec.ts` covers saving, editing, failures, and mouse, touch, and keyboard
+  movement. `tests/board.ts` resets the board before each test.
 
 ## Styling
 
@@ -100,6 +106,4 @@ Keep the established CSS variables and color palette:
 
 - Keep column count fixed at five for MVP.
 - Preserve stable IDs in board state and API payloads.
-- Replace demo state with backend-backed state in a focused integration change.
-- Add card editing only after the backend card update contract is approved.
 - Keep AI board updates server-validated before they reach the UI.

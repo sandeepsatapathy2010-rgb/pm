@@ -1,12 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthGate } from "@/components/AuthGate";
+import { testBoard } from "@/test/board";
 
+// Answers auth requests with the given statuses in order, and board requests
+// with the test board.
 const mockResponses = (...statuses: number[]) => {
-  const fetchMock = vi.fn<typeof fetch>();
-  for (const status of statuses) {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status }));
-  }
+  const fetchMock = vi.fn<typeof fetch>(async (url) =>
+    url === "/api/board"
+      ? Response.json(testBoard)
+      : new Response(null, { status: statuses.shift() })
+  );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 };
@@ -17,7 +21,7 @@ const submitCredentials = async (username: string, password: string) => {
   await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
 };
 
-const queryBoard = () => screen.queryByTestId("column-col-backlog");
+const queryBoard = () => screen.queryByTestId("column-col-a");
 
 describe("AuthGate", () => {
   afterEach(() => {
@@ -31,7 +35,7 @@ describe("AuthGate", () => {
 
     await submitCredentials("user", "password");
 
-    expect(await screen.findByTestId("column-col-backlog")).toBeInTheDocument();
+    expect(await screen.findByTestId("column-col-a")).toBeInTheDocument();
     expect(fetchMock.mock.calls[1][0]).toBe("/api/login");
     expect(fetchMock.mock.calls[1][1]?.body).toBe(
       JSON.stringify({ username: "user", password: "password" })
@@ -61,11 +65,22 @@ describe("AuthGate", () => {
     expect(queryBoard()).not.toBeInTheDocument();
   });
 
+  it("returns to sign in when the session has expired", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async (url) =>
+        new Response(null, { status: url === "/api/me" ? 200 : 401 })
+      )
+    );
+    render(<AuthGate />);
+    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
+  });
+
   it("stays signed in when sign out fails", async () => {
     mockResponses(200, 500);
     render(<AuthGate />);
     await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not sign out/i);
-    expect(queryBoard()).toBeInTheDocument();
+    expect(await screen.findByTestId("column-col-a")).toBeInTheDocument();
   });
 });

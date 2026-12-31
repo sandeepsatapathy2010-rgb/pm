@@ -1,157 +1,176 @@
 import { expect, test, type Page } from "@playwright/test";
+import { box, card, cardTitles, column, columns, resetBoard } from "./board";
+
+const ALIGN = "Align roadmap themes";
+const GATHER = "Gather customer signals";
+const PROTOTYPE = "Prototype analytics view";
+const REFINE = "Refine status language";
+const DESIGN = "Design card layout";
+const QA = "QA micro-interactions";
 
 test.beforeEach(async ({ page }) => {
-  await page.request.post("/api/login", {
-    data: { username: "user", password: "password" },
-  });
+  // Tall enough to keep every card and drop point on screen.
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await resetBoard(page);
+  await page.goto("/");
+  await expect(columns(page)).toHaveCount(5);
 });
 
-test("loads the kanban board", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Kanban Studio" })).toBeVisible();
-  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
-});
-
-test("adds a card to a column", async ({ page }) => {
-  await page.goto("/");
-  const firstColumn = page.locator('[data-testid^="column-"]').first();
-  await firstColumn.getByRole("button", { name: /add a card/i }).click();
-  await firstColumn.getByPlaceholder("Card title").fill("Playwright card");
-  await firstColumn.getByPlaceholder("Details").fill("Added via e2e.");
-  await firstColumn.getByRole("button", { name: /add card/i }).click();
-  await expect(firstColumn.getByText("Playwright card")).toBeVisible();
-});
-
-test("moves a card between columns", async ({ page }) => {
-  await page.goto("/");
-  const card = page.getByTestId("card-card-1");
-  const targetColumn = page.getByTestId("column-col-review");
-  const cardBox = await card.boundingBox();
-  const columnBox = await targetColumn.boundingBox();
-  if (!cardBox || !columnBox) {
-    throw new Error("Unable to resolve drag coordinates.");
-  }
-
-  await page.mouse.move(
-    cardBox.x + cardBox.width / 2,
-    cardBox.y + cardBox.height / 2
+const saved = (page: Page, method: string) =>
+  page.waitForResponse(
+    (response) => response.request().method() === method && response.ok()
   );
+
+const drag = async (page: Page, title: string, x: number, y: number) => {
+  const from = await box(card(page, title));
+  await page.mouse.move(from.x + 40, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(
-    columnBox.x + columnBox.width / 2,
-    columnBox.y + 120,
-    { steps: 12 }
-  );
+  await page.mouse.move(x, y, { steps: 12 });
   await page.mouse.up();
-  await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
+};
+
+test("adds a card that survives a refresh", async ({ page }) => {
+  const backlog = column(page, 0);
+  await backlog.getByRole("button", { name: "Add a card" }).click();
+  await backlog.getByLabel("Card title").fill("Playwright card");
+  await backlog.getByLabel("Details").fill("Added via e2e.");
+  await backlog.getByRole("button", { name: "Add card" }).click();
+  await expect(cardTitles(page, 0)).toHaveText([ALIGN, GATHER, "Playwright card"]);
+
+  await page.reload();
+  await expect(cardTitles(page, 0)).toHaveText([ALIGN, GATHER, "Playwright card"]);
+  await expect(card(page, "Playwright card")).toContainText("Added via e2e.");
+});
+
+test("edits a card and keeps the change after a refresh", async ({ page }) => {
+  await page.getByRole("button", { name: `Edit ${ALIGN}` }).click();
+  const title = column(page, 0).getByLabel("Card title");
+  await expect(title).toHaveValue(ALIGN);
+  // Spaces matter here: the key also starts a keyboard drag.
+  await title.press("End");
+  await title.pressSequentially(" for next year");
+  await column(page, 0).getByLabel("Details").fill("Updated details");
+  await column(page, 0).getByRole("button", { name: "Save" }).click();
+  await expect(cardTitles(page, 0)).toHaveText([`${ALIGN} for next year`, GATHER]);
+
+  await page.reload();
+  await expect(cardTitles(page, 0)).toHaveText([`${ALIGN} for next year`, GATHER]);
+  await expect(card(page, ALIGN)).toContainText("Updated details");
+});
+
+test("cancels an edit", async ({ page }) => {
+  await page.getByRole("button", { name: `Edit ${ALIGN}` }).click();
+  await column(page, 0).getByLabel("Card title").fill("Discarded");
+  await column(page, 0).getByRole("button", { name: "Cancel" }).click();
+  await expect(cardTitles(page, 0)).toHaveText([ALIGN, GATHER]);
+});
+
+test("deletes a card with the keyboard for good", async ({ page }) => {
+  await page.getByRole("button", { name: `Delete ${ALIGN}` }).press("Enter");
+  await expect(cardTitles(page, 0)).toHaveText([GATHER]);
+  await page.reload();
+  await expect(cardTitles(page, 0)).toHaveText([GATHER]);
+});
+
+test("renames a column and keeps the change after a refresh", async ({ page }) => {
+  await page.getByLabel("Backlog column title").fill("Ideas");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Ideas column title")).toHaveValue("Ideas");
+  await page.reload();
+  await expect(page.getByLabel("Ideas column title")).toHaveValue("Ideas");
 });
 
 for (const { name, offset, expected } of [
-  { name: "above the last card", offset: -10, expected: ["card-4", "card-1", "card-5"] },
-  { name: "below the last card", offset: 40, expected: ["card-4", "card-5", "card-1"] },
+  { name: "above", offset: -10, expected: [REFINE, ALIGN, DESIGN] },
+  { name: "below", offset: 20, expected: [REFINE, DESIGN, ALIGN] },
 ]) {
-  test(`drops a card ${name}`, async ({ page }) => {
-    // Tall enough to keep the drop point on screen.
-    await page.setViewportSize({ width: 1280, height: 1200 });
-    await page.goto("/");
-    const card = page.getByTestId("card-card-1");
-    const lastCard = page.getByTestId("card-card-5");
-    const cardBox = await card.boundingBox();
-    const lastBox = await lastCard.boundingBox();
-    if (!cardBox || !lastBox) {
-      throw new Error("Unable to resolve drag coordinates.");
-    }
+  test(`drops a card ${name} the last card and saves it`, async ({ page }) => {
+    const last = await box(card(page, DESIGN));
+    const y = offset < 0 ? last.y + offset : last.y + last.height + offset;
+    const move = saved(page, "POST");
+    await drag(page, ALIGN, last.x + last.width / 2, y);
+    await expect(cardTitles(page, 2)).toHaveText(expected);
+    await move;
 
-    const targetY = offset < 0 ? lastBox.y + offset : lastBox.y + lastBox.height + offset;
-    await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(lastBox.x + lastBox.width / 2, targetY, { steps: 12 });
-    await page.mouse.up();
-
-    await expect(
-      page.getByTestId("column-col-progress").locator("article")
-    ).toHaveCount(3);
-    const order = await page
-      .getByTestId("column-col-progress")
-      .locator("article")
-      .evaluateAll((cards) => cards.map((el) => el.dataset.testid));
-    expect(order).toEqual(expected.map((id) => `card-${id}`));
+    await page.reload();
+    await expect(cardTitles(page, 2)).toHaveText(expected);
+    await expect(cardTitles(page, 0)).toHaveText([GATHER]);
   });
 }
 
-const cardOrder = (page: Page, columnId: string) =>
-  page
-    .getByTestId(`column-${columnId}`)
-    .locator("article")
-    .evaluateAll((cards) => cards.map((el) => el.dataset.testid));
+test("drops a card into an empty column", async ({ page }) => {
+  const target = await box(column(page, 4));
+  await drag(page, ALIGN, target.x + target.width / 2, target.y + 200);
+  await expect(cardTitles(page, 4)).toHaveText([ALIGN]);
+});
 
 test("cancels a drag dropped outside the columns", async ({ page }) => {
-  await page.goto("/");
-  const cardBox = await page.getByTestId("card-card-4").boundingBox();
-  if (!cardBox) {
-    throw new Error("Unable to resolve drag coordinates.");
-  }
+  await drag(page, REFINE, 60, 60);
+  await expect(cardTitles(page, 2)).toHaveText([REFINE, DESIGN]);
+  await expect(cardTitles(page, 0)).toHaveText([ALIGN, GATHER]);
+});
 
-  await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + 30);
-  await page.mouse.down();
-  await page.mouse.move(60, 60, { steps: 12 });
-  await page.mouse.up();
+test("puts a card back when the move cannot be saved", async ({ page }) => {
+  await page.route("**/api/cards/*/move", (route) => route.abort());
+  const target = await box(card(page, QA));
+  await drag(page, ALIGN, target.x + target.width / 2, target.y + 10);
+  await expect(page.getByText("Could not save that change.")).toBeVisible();
+  await expect(cardTitles(page, 0)).toHaveText([ALIGN, GATHER]);
+  await expect(cardTitles(page, 3)).toHaveText([QA]);
+});
 
-  expect(await cardOrder(page, "col-progress")).toEqual(["card-card-4", "card-card-5"]);
-  expect(await cardOrder(page, "col-backlog")).toEqual(["card-card-1", "card-card-2"]);
+test("returns to sign in when the session ends", async ({ page }) => {
+  await page.context().clearCookies();
+  await page.getByRole("button", { name: `Delete ${ALIGN}` }).click();
+  await expect(page.getByLabel("Username")).toBeVisible();
 });
 
 test("moves cards with the keyboard", async ({ page }) => {
-  await page.goto("/");
-  const handle = page.getByRole("button", { name: "Move Align roadmap themes" });
+  const handle = page.getByRole("button", { name: `Move ${ALIGN}` });
   const status = page.locator('[id^="DndLiveRegion"]');
 
   await handle.focus();
   await page.keyboard.press("Space");
-  await expect(status).toContainText("card-1");
+  await expect(status).toContainText(ALIGN);
   await page.keyboard.press("ArrowDown");
-  await expect(status).toContainText("over droppable area card-2");
+  await expect(status).toHaveText(`${ALIGN} is over ${GATHER}.`);
   await page.keyboard.press("Space");
-  await expect
-    .poll(() => cardOrder(page, "col-backlog"))
-    .toEqual(["card-card-2", "card-card-1"]);
+  await expect(cardTitles(page, 0)).toHaveText([GATHER, ALIGN]);
 
   await expect(handle).toBeFocused();
   await page.keyboard.press("Space");
-  await expect(status).toContainText("card-1");
+  await expect(status).toContainText(ALIGN);
   await page.keyboard.press("ArrowRight");
-  await expect(status).toContainText("over droppable area card-3");
+  await expect(status).toHaveText(`${ALIGN} is over ${PROTOTYPE}.`);
   await page.keyboard.press("Space");
-  await expect
-    .poll(() => cardOrder(page, "col-discovery"))
-    .toEqual(["card-card-1", "card-card-3"]);
+  await expect(cardTitles(page, 1)).toHaveText([ALIGN, PROTOTYPE]);
 });
 
-test("removes a card with the keyboard", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Delete Align roadmap themes" }).press("Enter");
-  await expect(page.getByTestId("card-card-1")).toHaveCount(0);
+test("wraps long words inside the card", async ({ page }) => {
+  const backlog = column(page, 0);
+  await backlog.getByRole("button", { name: "Add a card" }).click();
+  await backlog.getByLabel("Card title").fill("W".repeat(80));
+  await backlog.getByRole("button", { name: "Add card" }).click();
+  const longCard = card(page, "WWW");
+  await expect(longCard).toBeVisible();
+  expect(await longCard.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 test.describe("touch", () => {
-  test.use({ hasTouch: true, viewport: { width: 412, height: 839 } });
+  test.use({ hasTouch: true });
 
   for (const { name, holdMs, expected } of [
-    { name: "a press and drag moves a card", holdMs: 400, expected: ["card-card-2", "card-card-1"] },
-    { name: "a swipe does not move a card", holdMs: 0, expected: ["card-card-1", "card-card-2"] },
+    { name: "a press and drag moves a card", holdMs: 400, expected: [GATHER, ALIGN] },
+    { name: "a swipe does not move a card", holdMs: 0, expected: [ALIGN, GATHER] },
   ]) {
     test(name, async ({ page }) => {
-      await page.goto("/");
-      const card = page.getByTestId("card-card-1");
-      await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
-      const from = await card.boundingBox();
-      const to = await page.getByTestId("card-card-2").boundingBox();
-      if (!from || !to) {
-        throw new Error("Unable to resolve drag coordinates.");
-      }
+      await page.setViewportSize({ width: 412, height: 839 });
+      await card(page, ALIGN).evaluate((el) => el.scrollIntoView({ block: "center" }));
+      const from = await box(card(page, ALIGN));
+      const to = await box(card(page, GATHER));
 
       const client = await page.context().newCDPSession(page);
-      const x = from.x + from.width / 2;
+      const x = from.x + 40;
       const startY = from.y + from.height / 2;
       const distance = to.y + to.height / 2 - startY;
       const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
@@ -167,19 +186,7 @@ test.describe("touch", () => {
       }
       await touch("touchEnd");
 
-      await expect.poll(() => cardOrder(page, "col-backlog")).toEqual(expected);
+      await expect(cardTitles(page, 0)).toHaveText(expected);
     });
   }
-});
-
-test("wraps long words inside the card", async ({ page }) => {
-  await page.goto("/");
-  const column = page.getByTestId("column-col-backlog");
-  await column.getByRole("button", { name: /add a card/i }).click();
-  await column.getByPlaceholder("Card title").fill("W".repeat(80));
-  await column.getByRole("button", { name: /^add card/i }).click();
-
-  const card = column.locator("article").last();
-  await expect(card).toContainText("WWW");
-  expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
