@@ -185,7 +185,7 @@
 - The backend receives a successful OpenRouter response for `2 + 2`.
 - Failure states are explicit and do not leak credentials.
 
-**Status:** Built and tested with simulated responses. The live `2 + 2` check is still to be run, once `.env` has a key.
+**Status:** Complete. The live `2 + 2` check returned 4.
 
 ## Phase 9: AI structured board operations
 

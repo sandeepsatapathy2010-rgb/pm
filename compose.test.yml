@@ -1,5 +1,7 @@
 # Used by the browser tests. Dropping the data volume gives each run a new,
-# temporary database, so tests never touch the real board.
+# temporary database, so tests never touch the real board. Dropping the env file
+# keeps the API key out, so tests can never spend credit.
 services:
   app:
     volumes: !reset []
+    env_file: !reset []
