@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Set PLAYWRIGHT_BASE_URL to test a running app, such as the Docker container.
+// Set PLAYWRIGHT_BASE_URL to test an app that is already running.
 const externalURL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
@@ -10,16 +10,18 @@ export default defineConfig({
     timeout: 10_000,
   },
   use: {
-    baseURL: externalURL ?? "http://127.0.0.1:3000",
+    baseURL: externalURL ?? "http://127.0.0.1:8000",
     trace: "retain-on-failure",
   },
   webServer: externalURL
     ? undefined
     : {
-        command: "npm run dev -- --hostname 127.0.0.1 --port 3000",
-        url: "http://127.0.0.1:3000",
+        command: "docker compose up --build",
+        cwd: "..",
+        url: "http://127.0.0.1:8000/api/hello",
         reuseExistingServer: false,
-        timeout: 120_000,
+        timeout: 300_000,
+        gracefulShutdown: { signal: "SIGTERM", timeout: 15_000 },
       },
   projects: [
     {

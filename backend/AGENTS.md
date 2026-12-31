@@ -14,13 +14,15 @@ static Next.js export at `/`.
 
 ## Structure
 
-- `backend/main.py` creates the FastAPI application.
+- `backend/main.py` creates the FastAPI application, including sign-in and in-memory sessions.
+- `backend/test_auth.py` covers sign-in, sessions, and sign-out.
 - `backend/static/index.html` is the source-checkout fallback root page.
 - `backend/test_main.py` covers the initial API and the page served at `/`.
 
 ## API conventions
 
 - Public API routes use the `/api` prefix.
+- Routes that need a signed-in user depend on `current_user`, which returns 401 otherwise.
 - JSON request and response bodies are preferred.
 - Database mutations must validate IDs and ownership.
 - Secrets come from environment variables and must never be returned or logged.

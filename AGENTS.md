@@ -30,7 +30,7 @@ For the MVP, this will run locally (in a docker container)
 
 ## Current State
 
-The frontend in frontend/ is a working Kanban demo with in-memory state. It is built as a static export and served by the FastAPI backend from a single Docker container. Sign in, persistence, card editing and AI chat are not built yet.
+The frontend in frontend/ is a working Kanban demo with in-memory state. It is built as a static export and served by the FastAPI backend from a single Docker container. Sign in works, with sessions held by the backend. Persistence, card editing and AI chat are not built yet.
 
 ## Color Scheme
 

@@ -7,6 +7,8 @@ npm install
 npm run dev
 ```
 
+Sign-in needs the backend: run `../scripts/start.sh` first.
+
 ## Tests
 
 ```bash

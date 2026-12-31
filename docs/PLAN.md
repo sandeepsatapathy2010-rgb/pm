@@ -65,11 +65,11 @@
 
 ## Phase 4: Sign-in experience
 
-- [ ] Add a sign-in screen for the hardcoded `user` / `password` credentials.
-- [ ] Gate board rendering behind successful sign-in.
-- [ ] Add a logout action that removes the active session state.
-- [ ] Keep the implementation simple and suitable for future real authentication.
-- [ ] Decide whether sign-in state is browser-only or backend-session-backed; document it before implementation.
+- [x] Add a sign-in screen for the hardcoded `user` / `password` credentials.
+- [x] Gate board rendering behind successful sign-in.
+- [x] Add a logout action that removes the active session state.
+- [x] Keep the implementation simple and suitable for future real authentication.
+- [x] Decide whether sign-in state is browser-only or backend-session-backed; document it before implementation.
 
 **Tests**
 - Unauthenticated `/` shows sign-in instead of the board.
@@ -84,6 +84,10 @@
 - Only successful `user` / `password` sign-in reveals the board.
 - Logout is immediate and complete.
 - No board data is exposed through the sign-in UI.
+
+**Decision:** Sign-in is backend-session-backed. The backend keeps sessions in memory, keyed by a random token held in an HTTP-only, SameSite=Strict cookie. A session survives a page refresh and ends on sign-out, when the browser closes, or when the backend restarts.
+
+**Status:** Complete. The demo board data is still part of the public JavaScript bundle until Phase 7 loads it from the API.
 
 ## Phase 5: Database modeling
 
