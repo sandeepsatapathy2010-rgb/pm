@@ -42,7 +42,26 @@ def test_ask_sends_the_question_and_returns_the_answer(openrouter) -> None:
     assert json.loads(requests[0].content) == {
         "model": "openai/gpt-oss-120b",
         "messages": QUESTION,
+        "max_tokens": 4000,
     }
+
+
+def test_ask_requires_the_schema_when_given(openrouter) -> None:
+    bodies = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return answer("{}")
+
+    openrouter(handler)
+    ai.ask(QUESTION, {"type": "object"})
+
+    assert bodies[0]["response_format"]["json_schema"] == {
+        "name": "answer",
+        "strict": True,
+        "schema": {"type": "object"},
+    }
+    assert bodies[0]["provider"] == {"require_parameters": True}
 
 
 @pytest.mark.parametrize("value", [None, ""])
@@ -70,6 +89,7 @@ def raises(error: type[httpx.TransportError]) -> Handler:
     ("handler", "message"),
     [
         (lambda _: httpx.Response(401, text=f"bad key {KEY}"), "rejected the API key"),
+        (lambda _: httpx.Response(402), "enough credit"),
         (lambda _: httpx.Response(429), "status 429"),
         (lambda _: httpx.Response(500), "status 500"),
         (raises(httpx.ConnectError), "Could not reach"),

@@ -18,7 +18,9 @@ static Next.js export at `/`.
 - `backend/auth.py` provides sign-in and in-memory sessions.
 - `backend/database.py` creates the database and provides transactions.
 - `backend/board.py` provides the board operations and API routes.
-- `backend/ai.py` calls OpenRouter. No API route uses it yet.
+- `backend/ai.py` calls OpenRouter.
+- `backend/chat.py` answers chat messages and applies the board changes the AI proposes.
+- `backend/test_chat.py` covers it with a fake AI.
 - `backend/test_ai.py` covers it with simulated responses; tests never call OpenRouter.
 - `backend/conftest.py` gives each test a temporary database.
 - `backend/test_board.py` covers the board API, ownership, ordering, and persistence.

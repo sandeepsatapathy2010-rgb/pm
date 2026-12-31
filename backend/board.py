@@ -49,11 +49,14 @@ class CardUpdate(RequestModel):
     details: Details
 
 
+LAST_POSITION = 1_000_000
+
+
 class CardMove(RequestModel):
     columnId: str
     # The card's index in the target column once the move is done. Values past
     # the end place the card last.
-    position: Annotated[int, Field(ge=0, le=1_000_000)]
+    position: Annotated[int, Field(ge=0, le=LAST_POSITION)]
 
 
 def read_board(db: sqlite3.Connection, username: str) -> Board:

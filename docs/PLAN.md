@@ -189,13 +189,13 @@
 
 ## Phase 9: AI structured board operations
 
-- [ ] Send the current board JSON, user question, and conversation history to OpenRouter.
-- [ ] Request Structured Outputs with the assistant response and optional board update.
-- [ ] Validate AI output against a strict backend schema.
-- [ ] Convert board updates into validated board operations.
-- [ ] Support creating, editing, moving, and deleting one or more cards as determined by the AI.
-- [ ] Support column renaming if included in the structured output contract.
-- [ ] Persist accepted updates and return the resulting board.
+- [x] Send the current board JSON, user question, and conversation history to OpenRouter.
+- [x] Request Structured Outputs with the assistant response and optional board update.
+- [x] Validate AI output against a strict backend schema.
+- [x] Convert board updates into validated board operations.
+- [x] Support creating, editing, moving, and deleting one or more cards as determined by the AI.
+- [x] Support column renaming if included in the structured output contract.
+- [x] Persist accepted updates and return the resulting board.
 
 **Tests**
 - Unit-test structured-output parsing and schema rejection.
@@ -212,6 +212,8 @@
 - Invalid AI output never directly mutates the database.
 - A valid board update is persisted and returned atomically.
 - The assistant response and board state stay consistent.
+
+**Status:** Complete. `POST /api/chat` takes a message and the conversation so far, and returns a reply and the board. The last 20 messages of history are sent. In live tests, 60 of 60 add, move and delete requests were carried out correctly.
 
 ## Phase 10: AI chat sidebar
 

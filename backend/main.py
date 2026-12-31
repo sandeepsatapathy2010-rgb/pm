@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend import auth, board, database
+from backend import auth, board, chat, database
 
 
 @asynccontextmanager
@@ -25,6 +25,7 @@ def hello() -> dict[str, str]:
 
 app.include_router(auth.router)
 app.include_router(board.router)
+app.include_router(chat.router)
 
 
 # Must follow every API route. Without it, unknown API paths reach the static
