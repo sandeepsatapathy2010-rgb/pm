@@ -36,8 +36,8 @@ export const KanbanCard = ({ card, onDelete }: KanbanCardProps) => {
       {...listeners}
       data-testid={`card-${card.id}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex items-start justify-between gap-1">
+        <div className="min-w-0 break-words">
           <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
             {card.title}
           </h4>
@@ -45,7 +45,7 @@ export const KanbanCard = ({ card, onDelete }: KanbanCardProps) => {
             {card.details}
           </p>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="-mr-2 flex flex-col items-end gap-1">
           <button
             type="button"
             onClick={() => onDelete(card.id)}

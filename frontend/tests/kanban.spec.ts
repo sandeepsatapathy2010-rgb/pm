@@ -165,3 +165,15 @@ test.describe("touch", () => {
     });
   }
 });
+
+test("wraps long words inside the card", async ({ page }) => {
+  await page.goto("/");
+  const column = page.getByTestId("column-col-backlog");
+  await column.getByRole("button", { name: /add a card/i }).click();
+  await column.getByPlaceholder("Card title").fill("W".repeat(80));
+  await column.getByRole("button", { name: /^add card/i }).click();
+
+  const card = column.locator("article").last();
+  await expect(card).toContainText("WWW");
+  expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
