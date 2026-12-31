@@ -1,39 +1,56 @@
 import type { BoardData } from "@/lib/kanban";
 
 export class ApiError extends Error {
-  constructor(readonly status: number) {
-    super(`Request failed with status ${status}`);
+  constructor(
+    readonly status: number,
+    message = `Request failed with status ${status}`
+  ) {
+    super(message);
   }
 }
 
 export const isSessionExpired = (error: unknown) =>
   error instanceof ApiError && error.status === 401;
 
-// Every board route returns the whole saved board.
-const request = async (method: string, path: string, body?: object) => {
+const request = async <T>(method: string, path: string, body?: object) => {
   const response = await fetch(`/api/${path}`, {
     method,
     headers: body && { "Content-Type": "application/json" },
     body: body && JSON.stringify(body),
   });
   if (!response.ok) {
-    throw new ApiError(response.status);
+    const problem = await response.json().catch(() => null);
+    const detail = typeof problem?.detail === "string" ? problem.detail : undefined;
+    throw new ApiError(response.status, detail);
   }
-  return (await response.json()) as BoardData;
+  return (await response.json()) as T;
 };
 
-export const getBoard = () => request("GET", "board");
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+
+const HISTORY_LIMIT = 20;
+
+export const sendChat = (message: string, history: ChatMessage[]) =>
+  request<{ reply: string }>("POST", "chat", {
+    message,
+    history: history.slice(-HISTORY_LIMIT),
+  });
+
+// Every board route returns the whole saved board.
+const boardRequest = request<BoardData>;
+
+export const getBoard = () => boardRequest("GET", "board");
 
 export const renameColumn = (columnId: string, title: string) =>
-  request("PATCH", `columns/${columnId}`, { title });
+  boardRequest("PATCH", `columns/${columnId}`, { title });
 
 export const createCard = (columnId: string, title: string, details: string) =>
-  request("POST", "cards", { columnId, title, details });
+  boardRequest("POST", "cards", { columnId, title, details });
 
 export const updateCard = (cardId: string, title: string, details: string) =>
-  request("PUT", `cards/${cardId}`, { title, details });
+  boardRequest("PUT", `cards/${cardId}`, { title, details });
 
 export const moveCard = (cardId: string, columnId: string, position: number) =>
-  request("POST", `cards/${cardId}/move`, { columnId, position });
+  boardRequest("POST", `cards/${cardId}/move`, { columnId, position });
 
-export const deleteCard = (cardId: string) => request("DELETE", `cards/${cardId}`);
+export const deleteCard = (cardId: string) => boardRequest("DELETE", `cards/${cardId}`);

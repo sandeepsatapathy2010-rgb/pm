@@ -30,7 +30,7 @@ For the MVP, this will run locally (in a docker container)
 
 ## Current State
 
-The Kanban board works, and every change is saved. The frontend in frontend/ is built as a static export and served by the FastAPI backend from a single Docker container. Sign in works, with sessions held by the backend. Boards are stored in SQLite. The backend can answer chat messages and change the board with AI, but the chat sidebar is not built yet.
+The Kanban board works, and every change is saved. The frontend in frontend/ is built as a static export and served by the FastAPI backend from a single Docker container. Sign in works, with sessions held by the backend. Boards are stored in SQLite. The AI chat sidebar answers questions and changes the board. Everything in the MVP is built.
 
 ## Color Scheme
 

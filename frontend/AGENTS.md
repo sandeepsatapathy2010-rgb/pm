@@ -23,6 +23,8 @@ single five-column Kanban board, saved through the backend API.
     board on failure. Card moves show immediately; other changes wait for the server.
   - Provides drag/drop context and screen reader announcements.
   - Configures mouse, touch, and keyboard dragging. Dropping outside every column cancels.
+- `src/components/ChatSidebar.tsx`
+  - Holds the AI conversation and stays mounted while closed.
 - `src/components/KanbanColumn.tsx`
   - Renders one fixed column.
   - Provides a column title input, saved on blur or Enter, and an add-card form.
@@ -62,7 +64,8 @@ Cards are stored by ID and are also referenced by ID in each column's `cardIds` 
 - Every change is saved and survives a page reload.
 - Users sign in and out through the backend; `src/lib/auth.ts` holds the API calls.
 - An expired session returns the user to the sign-in form.
-- There is no AI chat yet.
+- The AI chat opens beside the board, or over it on small screens. The conversation is not
+  saved.
 
 ## Libraries
 
@@ -89,6 +92,8 @@ Cards are stored by ID and are also referenced by ID in each column's `cardIds` 
 - `src/lib/kanban.test.ts` covers card move behavior.
 - `src/components/AuthGate.test.tsx` covers sign-in, sign-out, and their errors.
 - `tests/auth.spec.ts` covers sign-in, refresh, and sign-out in the browser.
+- `src/components/ChatSidebar.test.tsx` covers the conversation and its errors.
+- `tests/chat.spec.ts` covers the chat in the browser with a simulated AI.
 - `tests/kanban.spec.ts` covers saving, editing, failures, and mouse, touch, and keyboard
   movement. `tests/board.ts` resets the board before each test.
 

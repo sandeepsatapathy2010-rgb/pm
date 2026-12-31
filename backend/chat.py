@@ -119,7 +119,7 @@ class AIReply(AIModel):
 
 class Message(board.RequestModel):
     role: Literal["user", "assistant"]
-    content: Annotated[str, Field(max_length=10_000)]
+    content: Annotated[str, Field(max_length=20_000)]
 
 
 class ChatRequest(board.RequestModel):

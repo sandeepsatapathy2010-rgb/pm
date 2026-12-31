@@ -217,13 +217,13 @@
 
 ## Phase 10: AI chat sidebar
 
-- [ ] Add a responsive sidebar to the Kanban workspace.
-- [ ] Add message history and an input with submit/loading states.
-- [ ] Call the backend AI chat endpoint.
-- [ ] Display assistant responses without exposing raw tool or system data.
-- [ ] Apply returned board updates and refresh the board automatically.
-- [ ] Preserve board state and chat behavior across resizes and refreshes as defined.
-- [ ] Match the established navy, blue, purple, yellow, and gray visual system.
+- [x] Add a responsive sidebar to the Kanban workspace.
+- [x] Add message history and an input with submit/loading states.
+- [x] Call the backend AI chat endpoint.
+- [x] Display assistant responses without exposing raw tool or system data.
+- [x] Apply returned board updates and refresh the board automatically.
+- [x] Preserve board state and chat behavior across resizes and refreshes as defined.
+- [x] Match the established navy, blue, purple, yellow, and gray visual system.
 
 **Tests**
 - Unit-test sidebar state, send flow, loading, and errors.
@@ -239,12 +239,16 @@
 - Valid AI board updates immediately refresh the visible board.
 - Invalid or failed AI operations show a clear error and do not corrupt the board.
 
+**Status:** Complete. The conversation is kept while the sidebar is closed and clears on refresh or sign-out.
+
 ## Overall verification
 
-- [ ] Run frontend lint and unit tests.
-- [ ] Run frontend Playwright tests.
-- [ ] Run backend unit and API tests.
-- [ ] Build the Docker image.
-- [ ] Start and stop the application through the platform scripts.
-- [ ] Smoke-test sign-in, persistence, drag/drop, editing, and AI chat.
-- [ ] Confirm no secrets or local-only credentials are committed.
+- [x] Run frontend lint and unit tests.
+- [x] Run frontend Playwright tests.
+- [x] Run backend unit and API tests.
+- [x] Build the Docker image.
+- [x] Start and stop the application through the platform scripts.
+- [x] Smoke-test sign-in, persistence, drag/drop, editing, and AI chat.
+- [x] Confirm no secrets or local-only credentials are committed.
+
+**Status:** Complete on macOS with Chrome. The Windows scripts have not been tested.

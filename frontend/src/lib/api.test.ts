@@ -30,6 +30,29 @@ describe("api", () => {
     expect(init?.body).toBe(body && JSON.stringify(body));
   });
 
+  it("sends a chat message with the recent history", async () => {
+    const fetchMock = mockFetch(Response.json({ reply: "Hi" }));
+    const history = Array.from({ length: 25 }, (_, index) => ({
+      role: "user" as const,
+      content: `${index}`,
+    }));
+
+    expect(await api.sendChat("Hello", history)).toEqual({ reply: "Hi" });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/chat");
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+      message: "Hello",
+      history: history.slice(5),
+    });
+  });
+
+  it("passes on the server's explanation of a failure", async () => {
+    mockFetch(Response.json({ detail: "Out of credit" }, { status: 502 }));
+    await expect(api.getBoard()).rejects.toThrow("Out of credit");
+    mockFetch(new Response("<html>", { status: 502 }));
+    await expect(api.getBoard()).rejects.toThrow("status 502");
+  });
+
   it("tells an expired session apart from other errors", async () => {
     mockFetch(new Response(null, { status: 401 }));
     expect(api.isSessionExpired(await api.getBoard().catch((error) => error))).toBe(true);

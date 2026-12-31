@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 import {
   DndContext,
   DragOverlay,
@@ -20,6 +21,7 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
+import { ChatSidebar } from "@/components/ChatSidebar";
 import * as api from "@/lib/api";
 import { moveCard, type BoardData } from "@/lib/kanban";
 
@@ -48,6 +50,8 @@ export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) =
     })
   );
 
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const chatToggle = useRef<HTMLButtonElement>(null);
   // The last board the server returned, restored when a save fails.
   const savedBoard = useRef<BoardData | null>(null);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
@@ -133,6 +137,11 @@ export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) =
     if (!args.pointerCoordinates) {
       return closestCorners(args);
     }
+    // Columns can sit behind the chat, and dropping there should not reach them.
+    const { x, y } = args.pointerCoordinates;
+    if (document.elementsFromPoint(x, y).some(({ id }) => id === "chat")) {
+      return [];
+    }
     const hitIds = pointerWithin(args).map((collision) => collision.id);
     const column = board.columns.find(({ id }) => hitIds.includes(id));
     if (!column) {
@@ -198,7 +207,7 @@ export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) =
   const activeCard = activeCardId ? board.cards[activeCardId] : null;
 
   return (
-    <div className="relative overflow-hidden">
+    <div className={clsx("relative overflow-hidden", isChatOpen && "lg:pr-[360px]")}>
       <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
 
@@ -218,13 +227,25 @@ export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) =
               </p>
             </div>
             <div className="flex flex-col items-end gap-3">
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--navy-dark)] transition hover:border-[var(--primary-blue)]"
-              >
-                Sign out
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  ref={chatToggle}
+                  onClick={() => setIsChatOpen(!isChatOpen)}
+                  aria-expanded={isChatOpen}
+                  aria-controls="chat"
+                  className="rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
+                >
+                  Ask AI
+                </button>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--navy-dark)] transition hover:border-[var(--primary-blue)]"
+                >
+                  Sign out
+                </button>
+              </div>
               <div className="rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] px-5 py-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
                   Focus
@@ -256,7 +277,14 @@ export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) =
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <section className="grid gap-6 lg:grid-cols-5">
+          <section
+            className={clsx(
+              "grid gap-6",
+              isChatOpen
+                ? "lg:grid-cols-[repeat(5,minmax(230px,1fr))] lg:overflow-x-auto lg:pb-12"
+                : "lg:grid-cols-5"
+            )}
+          >
             {board.columns.map((column) => (
               <KanbanColumn
                 key={column.id}
@@ -287,12 +315,23 @@ export const KanbanBoard = ({ onSignOut, onSessionExpired }: KanbanBoardProps) =
         {saveFailed && (
           <p
             role="alert"
-            className="fixed bottom-6 left-1/2 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-[var(--navy-dark)] px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow)]"
+            className="fixed bottom-6 left-1/2 z-30 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-[var(--navy-dark)] px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow)]"
           >
             Could not save that change. Please try again.
           </p>
         )}
       </main>
+
+      <ChatSidebar
+        isOpen={isChatOpen}
+        onClose={() => {
+          setIsChatOpen(false);
+          chatToggle.current?.focus();
+        }}
+        // Queued behind any saves in progress, so it cannot undo them.
+        onBoardChanged={() => void save(api.getBoard)}
+        onSessionExpired={onSessionExpired}
+      />
     </div>
   );
 };
