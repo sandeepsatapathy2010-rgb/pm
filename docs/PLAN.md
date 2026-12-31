@@ -1,37 +1,232 @@
-# High level steps for project
+# Project Management MVP Plan
 
-Part 1: Plan
+## Phase 1: Plan and baseline
 
-Enrich this document to plan out each of these parts in detail, with substeps listed out as a checklist to be checked off by the agent, and with tests and success critieria for each. Also create an AGENTS.md file inside the frontend directory that describes the existing code there. Ensure the user checks and approves the plan.
+- [x] Review repository guidance and existing frontend behavior.
+- [x] Document the frontend structure in `frontend/AGENTS.md`.
+- [x] Expand this plan with implementation steps, tests, and success criteria.
+- [x] Review and approve this plan before implementation.
 
-Part 2: Scaffolding
+**Success criteria**
+- The plan covers all work from local scaffolding through AI chat.
+- Each phase has implementation steps, verification commands, and explicit acceptance criteria.
+- The frontend baseline is accurately documented.
 
-Set up the Docker infrastructure, the backend in backend/ with FastAPI, and write the start and stop scripts in the scripts/ directory. This should serve example static HTML to confirm that a 'hello world' example works running locally and also make an API call.
+**Status:** Approved.
 
-Part 3: Add in Frontend
+## Phase 2: Docker and application scaffolding
 
-Now update so that the frontend is statically built and served, so that the app has the demo Kanban board displayed at /. Comprehensive unit and integration tests.
+- [ ] Create the FastAPI backend package and application entry point.
+- [ ] Add `uv` dependencies and a Python Docker build.
+- [ ] Create the Next.js production export configuration.
+- [ ] Add a FastAPI route that serves the static Next.js export at `/`.
+- [ ] Add a backend health or example API route.
+- [ ] Add Mac, Linux, and Windows start and stop scripts.
+- [ ] Add Docker build and run configuration.
+- [ ] Return to the documented Docker commands if root-cause debugging is needed.
 
-Part 4: Add in a fake user sign in experience
+**Tests**
+- Build the Docker image.
+- Start the container using each platform script where available.
+- GET `/` and confirm the static application shell is returned.
+- GET `/api/hello` or the selected example endpoint and confirm JSON output.
+- GET the API endpoint with a missing service dependency and confirm a clear error response.
+- Stop the container using each platform script and confirm it exits.
 
-Now update so that on first hitting /, you need to log in with dummy credentials ("user", "password") in order to see the Kanban, and you can log out. Comprehensive tests.
+**Success criteria**
+- One container serves both the static frontend and backend.
+- The example API call succeeds.
+- Start and stop scripts work on their supported platforms.
+- No host-only runtime assumption is required.
 
-Part 5: Database modeling
+## Phase 3: Static frontend integration
 
-Now propose a database schema for the Kanban, saving it as JSON. Document the database approach in docs/ and get user sign off.
+- [ ] Configure Next.js for static export.
+- [ ] Copy or build the frontend export into the Docker image.
+- [ ] Confirm FastAPI serves Next.js routes and assets.
+- [ ] Preserve the existing Kanban demo behavior.
+- [ ] Run frontend unit and browser tests after static export changes.
 
-Part 6: Backend
+**Tests**
+- Run `npm run test:unit`.
+- Run `npm run test:e2e`.
+- Build the Next.js export.
+- Load `/` in Docker and verify all five demo columns and existing cards.
+- Verify static assets and client-side navigation do not depend on the Next.js server.
 
-Now add API routes to allow the backend to read and change the Kanban for a given user; test this thoroughly with backend unit tests. The database should be created if it doesn't exist.
+**Success criteria**
+- `/` displays the demo Kanban board from the static export.
+- Existing column rename, card add/delete, and drag/drop behavior remain functional.
+- The static export loads cleanly in Docker.
 
-Part 7: Frontend + Backend
+## Phase 4: Sign-in experience
 
-Now have the frontend actually use the backend API, so that the app is a proper persistent Kanban board. Test very throughly.
+- [ ] Add a sign-in screen for the hardcoded `user` / `password` credentials.
+- [ ] Gate board rendering behind successful sign-in.
+- [ ] Add a logout action that removes the active session state.
+- [ ] Keep the implementation simple and suitable for future real authentication.
+- [ ] Decide whether sign-in state is browser-only or backend-session-backed; document it before implementation.
 
-Part 8: AI connectivity
+**Tests**
+- Unauthenticated `/` shows sign-in instead of the board.
+- Valid credentials display the board.
+- Invalid credentials show an error and leave the board hidden.
+- Logout returns to sign-in.
+- Refresh behavior matches the chosen session-state approach.
+- Unit tests cover credential validation and session rendering.
+- Browser tests cover sign-in, invalid sign-in, board access, and logout.
 
-Now allow the backend to make an AI call via OpenRouter. Test connectivity with a simple "2+2" test and ensure the AI call is working.
+**Success criteria**
+- Only successful `user` / `password` sign-in reveals the board.
+- Logout is immediate and complete.
+- No board data is exposed through the sign-in UI.
 
-Part 9: Now extend the backend call so that it always calls the AI with the JSON of the Kanban board, plus the user's question (and conversation history). The AI should respond with Structured Outputs that includes the response to the user and optionaly an update to the Kanban. Test thoroughly.
+## Phase 5: Database modeling
 
-Part 10: Now add a beautiful sidebar widget to the UI supporting full AI chat, and allowing the LLM (as it determines) to update the Kanban based on its Structured Outputs. If the AI updates the Kanban, then the UI should refresh automatically.
+- [ ] Propose a normalized SQLite schema for users, boards, columns, cards, and AI chat history if persisted.
+- [ ] Save the proposed schema as JSON in `docs/`.
+- [ ] Document relationships, identifiers, ordering, timestamps, constraints, and future-migration assumptions.
+- [ ] Include the MVP rule that each user has one board.
+- [ ] Include fixed column IDs and rename support without allowing MVP column creation or deletion.
+- [ ] Request user sign-off before implementation.
+
+**Tests**
+- Validate the JSON schema is parseable and internally consistent.
+- Review foreign-key relationships and one-board-per-user constraints.
+- Review card ordering and stable move behavior.
+- Confirm that hardcoded credentials map to a future user record.
+
+**Success criteria**
+- The database proposal is complete enough to implement without guessing.
+- The user explicitly approves it.
+- The schema supports multiple future users and one board per user for MVP.
+
+## Phase 6: Backend board API
+
+- [ ] Create or migrate SQLite database if it does not exist.
+- [ ] Add the user and board data model.
+- [ ] Seed the hardcoded user and default board data.
+- [ ] Add board read and update API routes.
+- [ ] Expose card create, edit, delete, and move operations.
+- [ ] Expose fixed-column rename operations.
+- [ ] Keep API behavior typed and validate malformed requests.
+- [ ] Preserve stable card and column ordering.
+
+**Tests**
+- Unit-test database creation on a missing database.
+- Unit-test each model and API operation.
+- Verify the board belongs to the requested user.
+- Verify an unknown user cannot read or mutate another board.
+- Test rename, add, edit, delete, reorder, and cross-column move.
+- Test invalid IDs and malformed payloads.
+- Test that two API updates do not lose card order or unrelated cards.
+- Run the full backend test suite.
+
+**Success criteria**
+- A fresh database is created and seeded automatically.
+- All board mutations persist and survive restart.
+- Board operations remain consistent under repeated requests.
+
+## Phase 7: Frontend and backend persistence
+
+- [ ] Replace demo `useState` board initialization with backend loading.
+- [ ] Add API calls for board loading and mutations.
+- [ ] Add card editing to the existing UI.
+- [ ] Keep drag/drop, rename, add, edit, and delete behavior responsive.
+- [ ] Add loading, empty, and mutation-error states.
+- [ ] Refresh local state only after a successful mutation or from the authoritative response.
+- [ ] Preserve the existing visual design and color scheme.
+
+**Tests**
+- Unit-test API client functions and board state updates.
+- Test loading, mutation success, mutation failure, and optimistic UI rollback if used.
+- Browser-test login and persistence across refresh.
+- Browser-test card editing and deletion.
+- Browser-test rename persistence.
+- Browser-test add and drag/drop persistence across refresh.
+- Run unit and end-to-end suites.
+
+**Success criteria**
+- The board has no source-of-truth dependency on frontend initial demo state.
+- Every supported board action persists.
+- Reloading restores the same board.
+- UI failures are visible and do not silently corrupt state.
+
+## Phase 8: OpenRouter connectivity
+
+- [ ] Add an OpenRouter client using `OPENROUTER_API_KEY`.
+- [ ] Configure `openai/gpt-oss-120b` as the MVP model.
+- [ ] Add a backend connectivity endpoint or service method.
+- [ ] Prevent API keys from being exposed to the frontend or logs.
+- [ ] Document local environment-variable setup.
+
+**Tests**
+- Run a `2 + 2` connectivity call.
+- Verify the response contains `4`.
+- Test missing API key handling.
+- Test OpenRouter transport or authentication failure handling with controlled mocks.
+- Confirm secrets do not appear in API responses or logs.
+
+**Success criteria**
+- The backend receives a successful OpenRouter response for `2 + 2`.
+- Failure states are explicit and do not leak credentials.
+
+## Phase 9: AI structured board operations
+
+- [ ] Send the current board JSON, user question, and conversation history to OpenRouter.
+- [ ] Request Structured Outputs with the assistant response and optional board update.
+- [ ] Validate AI output against a strict backend schema.
+- [ ] Convert board updates into validated board operations.
+- [ ] Support creating, editing, moving, and deleting one or more cards as determined by the AI.
+- [ ] Support column renaming if included in the structured output contract.
+- [ ] Persist accepted updates and return the resulting board.
+
+**Tests**
+- Unit-test structured-output parsing and schema rejection.
+- Test create/edit/move/delete operations and mixed multi-card updates.
+- Test empty updates and no-op behavior.
+- Test invalid card IDs, invalid column IDs, unknown fields, and partial updates.
+- Verify board JSON is included in AI requests.
+- Verify conversation history is included and bounded or summarized consistently.
+- Test authorization for the signed-in user.
+- Run end-to-end mocked OpenRouter tests before live connectivity tests.
+
+**Success criteria**
+- AI responses conform to the structured contract.
+- Invalid AI output never directly mutates the database.
+- A valid board update is persisted and returned atomically.
+- The assistant response and board state stay consistent.
+
+## Phase 10: AI chat sidebar
+
+- [ ] Add a responsive sidebar to the Kanban workspace.
+- [ ] Add message history and an input with submit/loading states.
+- [ ] Call the backend AI chat endpoint.
+- [ ] Display assistant responses without exposing raw tool or system data.
+- [ ] Apply returned board updates and refresh the board automatically.
+- [ ] Preserve board state and chat behavior across resizes and refreshes as defined.
+- [ ] Match the established navy, blue, purple, yellow, and gray visual system.
+
+**Tests**
+- Unit-test sidebar state, send flow, loading, and errors.
+- Browser-test send and assistant response.
+- Browser-test AI-created, edited, moved, and deleted cards using mocked backend responses.
+- Verify the board refreshes after a board update.
+- Verify chat remains usable beside the board on desktop and is usable on smaller screens.
+- Test keyboard submission and accessible labels.
+- Run full unit and browser suites.
+
+**Success criteria**
+- The sidebar supports a complete AI chat flow.
+- Valid AI board updates immediately refresh the visible board.
+- Invalid or failed AI operations show a clear error and do not corrupt the board.
+
+## Overall verification
+
+- [ ] Run frontend lint and unit tests.
+- [ ] Run frontend Playwright tests.
+- [ ] Run backend unit and API tests.
+- [ ] Build the Docker image.
+- [ ] Start and stop the application through the platform scripts.
+- [ ] Smoke-test sign-in, persistence, drag/drop, editing, and AI chat.
+- [ ] Confirm no secrets or local-only credentials are committed.
