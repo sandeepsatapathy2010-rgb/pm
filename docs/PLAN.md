@@ -96,7 +96,7 @@
 - [x] Document relationships, identifiers, ordering, timestamps, constraints, and future-migration assumptions.
 - [x] Include the MVP rule that each user has one board.
 - [x] Include fixed column IDs and rename support without allowing MVP column creation or deletion.
-- [ ] Request user sign-off before implementation.
+- [x] Request user sign-off before implementation.
 
 **Tests**
 - Validate the JSON schema is parseable and internally consistent.
@@ -109,18 +109,18 @@
 - The user explicitly approves it.
 - The schema supports multiple future users and one board per user for MVP.
 
-**Status:** Proposed in `DATABASE.md` and `schema.json`. Awaiting approval, including the decision on AI chat history.
+**Status:** Approved. See `DATABASE.md` and `schema.json`. AI chat history is not stored.
 
 ## Phase 6: Backend board API
 
-- [ ] Create or migrate SQLite database if it does not exist.
-- [ ] Add the user and board data model.
-- [ ] Seed the hardcoded user and default board data.
-- [ ] Add board read and update API routes.
-- [ ] Expose card create, edit, delete, and move operations.
-- [ ] Expose fixed-column rename operations.
-- [ ] Keep API behavior typed and validate malformed requests.
-- [ ] Preserve stable card and column ordering.
+- [x] Create or migrate SQLite database if it does not exist.
+- [x] Add the user and board data model.
+- [x] Seed the hardcoded user and default board data.
+- [x] Add board read and update API routes.
+- [x] Expose card create, edit, delete, and move operations.
+- [x] Expose fixed-column rename operations.
+- [x] Keep API behavior typed and validate malformed requests.
+- [x] Preserve stable card and column ordering.
 
 **Tests**
 - Unit-test database creation on a missing database.
@@ -136,6 +136,8 @@
 - A fresh database is created and seeded automatically.
 - All board mutations persist and survive restart.
 - Board operations remain consistent under repeated requests.
+
+**Status:** Complete. The frontend does not use the board API until Phase 7.
 
 ## Phase 7: Frontend and backend persistence
 

@@ -5,7 +5,7 @@ Scope: the whole repository as it stands in the working tree, including staged, 
 
 ## Status
 
-H1 to H4, M1 to M4, M6, M7, L3, L5 and L6 are fixed on the `docker-scaffolding` branch. The rest of this report describes the code as it was reviewed.
+All findings are fixed except L1 and L2. The rest of this report describes the code as it was reviewed.
 
 - M6 was fixed with H3 because Next.js 16.5.3 type-checks the test files during the build and failed on them. The suggested `typecheck` script was not added.
 - After H3, `npm audit` reports 0 vulnerabilities in production dependencies. 7 remain in dev-only test tools (2 critical, 5 moderate); clearing them needs the major upgrade to Vitest 5.
@@ -110,7 +110,7 @@ The MVP is meant to run locally, but anyone on the same network can reach port 8
 
 **Action:** change the mapping to `"127.0.0.1:8000:8000"`.
 
-### M5. Unknown API routes return an HTML page
+### M5. Unknown API routes return an HTML page [Fixed]
 
 `backend/main.py:17` - Reproduced
 
@@ -166,7 +166,7 @@ An unbroken 80-character title made the content 1234px wide inside a 223px card 
 
 **Action:** add `min-w-0 break-words` to the text container.
 
-### L4. The container runs as root
+### L4. The container runs as root [Fixed]
 
 `Dockerfile` - Reproduced
 

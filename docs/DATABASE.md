@@ -1,6 +1,6 @@
 # Database Design
 
-Status: proposed, awaiting approval. The exact definitions are in `schema.json`.
+Status: approved and implemented in `backend/database.py`. The exact definitions are in `schema.json`.
 
 ## Structure
 
@@ -41,16 +41,15 @@ Sessions stay in memory, as decided in Phase 4.
 
 ## Operation
 
-Phase 6 will set this up:
-
-- The file will be `data/app.db`, created with its tables, the user and the sample board if it does not exist. `data/` will be ignored by git and by the Docker build.
-- `compose.yml` will mount `./data` into the container, so data survives `stop.sh`.
+- The file is `data/app.db`, created with its tables, the user and the sample board if it does not exist. The database is ignored by git and by the Docker build.
+- `compose.yml` mounts `./data` into the container, so data survives `stop.sh`. To start again with the sample board, stop the app and delete `data/app.db`.
+- The container runs as user ID 1000. On Linux, `data/` must be writable by that ID; Docker Desktop handles this itself.
 - Each connection must run `PRAGMA foreign_keys = ON`. SQLite ignores foreign keys otherwise.
 - `PRAGMA user_version` stores the schema version, so later changes can be applied to existing files.
 - Timestamps are UTC text. The backend updates `cards.updated_at` when a card changes.
 
-## Decision needed: AI chat history
+## Decision: AI chat history
 
-**Recommended: do not store it.** The browser keeps the conversation and sends it with each question, so it clears on refresh. Changes the AI makes to the board are saved either way. This is simpler, and a table can be added later without changing the others.
+**It is not stored.** The browser keeps the conversation and sends it with each question, so it clears on refresh. Changes the AI makes to the board are saved either way. This is simpler, and a table can be added later without changing the others.
 
-The alternative is a `chat_messages` table (board, role, text, time), which would keep the conversation across refreshes. It also needs a way to clear the history and a limit on how much is sent to the AI.
+Storing it later would take a `chat_messages` table (board, role, text, time), a way to clear the history, and a limit on how much is sent to the AI.

@@ -1,14 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.main import app
-
-VALID = {"username": "user", "password": "password"}
-
-
-@pytest.fixture
-def client() -> TestClient:
-    return TestClient(app)
+from backend.conftest import VALID
 
 
 def test_me_requires_sign_in(client: TestClient) -> None:

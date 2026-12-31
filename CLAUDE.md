@@ -54,12 +54,13 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npm run test:e2e
 
 One container serves everything. The Dockerfile builds the Next.js app as a static export (`output: "export"`), copies it to `frontend/out`, and FastAPI (`backend/main.py`) serves it at `/`. There is no Next.js server in production, so API routes, server actions and other server-only Next.js features are unavailable. Server behavior belongs in FastAPI under `/api`.
 
-- **Route order matters.** `backend/main.py` mounts static files at `/`, which catches every path not already matched. Register API routes above the mount.
+- **Route order matters.** `backend/main.py` mounts static files at `/`, which catches every path not already matched. Register API routes above the mount, and above the `/api/{path}` catch-all that returns JSON 404s.
 - **Two modes for `/`.** If `frontend/out` exists at import time, FastAPI serves it; otherwise it serves the placeholder `backend/static/index.html`. A stale local `frontend/out` will be served silently when running the backend outside Docker.
-- **Sessions** are held in memory in `backend/main.py`, so a backend restart signs everyone out. Protect new routes with the `current_user` dependency. `AuthGate.tsx` asks `/api/me` on load and shows either the sign-in form or the board.
+- **Sessions** are held in memory in `backend/auth.py`, so a backend restart signs everyone out. Protect new routes with a `CurrentUser` parameter. `AuthGate.tsx` asks `/api/me` on load and shows either the sign-in form or the board.
 - **`next.config.ts` differs by mode.** The static export cannot use rewrites, so the `/api` forwarding exists only under `npm run dev`.
-- **Board state** lives entirely in `KanbanBoard.tsx`, in memory. `BoardData` is normalized: `cards` is a map by ID, and each column's ordered `cardIds` is the only record of a card's position. Adding or deleting a card must update both. Column and card IDs share one lookup in `moveCard` (`src/lib/kanban.ts`), because a drop target can be either, so they must never collide.
+- **Database access** goes through `transaction()` in `backend/database.py`, which takes the write lock up front so concurrent card moves cannot overwrite each other. The operations in `backend/board.py` take an open transaction, so several can be combined into one all-or-nothing change. Every board change returns the whole board. The design is in `docs/DATABASE.md`.
+- **The frontend does not use the board API yet.** Board state lives entirely in `KanbanBoard.tsx`, in memory. `BoardData` is normalized: `cards` is a map by ID, and each column's ordered `cardIds` is the only record of a card's position. Adding or deleting a card must update both. Column and card IDs share one lookup in `moveCard` (`src/lib/kanban.ts`), because a drop target can be either, so they must never collide.
 
 ## Status
 
-The app is being built in the phases in `docs/PLAN.md`; phases 1 to 4 are complete. SQLite, persistence, card editing and AI chat are described in AGENTS.md but not implemented yet. Phase 5 (database schema) requires user sign-off before implementation. Open review findings are in `docs/code_review.md`.
+The app is being built in the phases in `docs/PLAN.md`; phases 1 to 6 are complete. Frontend persistence, card editing and AI chat are described in AGENTS.md but not implemented yet. Open review findings are in `docs/code_review.md`.

@@ -58,7 +58,7 @@ Cards are stored by ID and are also referenced by ID in each column's `cardIds` 
 - Cards can be moved between columns.
 - Board state is in-memory only and resets on page reload.
 - Users sign in and out through the backend; `src/lib/auth.ts` holds the API calls.
-- There is no board API, persistence, card editing, or AI chat yet.
+- The board API exists in the backend but is not used here yet. There is no persistence, card editing, or AI chat yet.
 
 ## Libraries
 
